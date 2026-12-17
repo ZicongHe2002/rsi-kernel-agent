@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+import venv
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
@@ -89,6 +90,11 @@ class OfflineCheckTests(unittest.IsolatedAsyncioTestCase):
 
     def statuses(self, report):
         return {row['kind']: row['status'] for row in report['checks']}
+
+    def python_without_cpu_dependencies(self):
+        environment = self.root / 'no-cpu-dependencies'
+        venv.EnvBuilder(with_pip=False, system_site_packages=False).create(environment)
+        return str(environment / ('Scripts/python.exe' if sys.platform == 'win32' else 'bin/python'))
 
     async def test_static_checks_never_execute_candidate_or_claim_correctness(self):
         self.source = self.put(b'raise RuntimeError("candidate executed")\ndef kernel(x): return x\n')
@@ -176,12 +182,18 @@ class OfflineCheckTests(unittest.IsolatedAsyncioTestCase):
             self.api().validate_checks(self.store, self.manifest, self.result, self.drafts, report)
 
     async def test_existing_python_missing_dependencies_is_unavailable_not_passed(self):
-        report = self.check(cpu_python=sys.executable)
+        report = self.check(cpu_python=self.python_without_cpu_dependencies())
         self.assertFalse(report['ready'])
         self.assertEqual(self.statuses(report)['oracle_reference'], 'unavailable')
         row = next(r for r in report['checks'] if r['kind'] == 'oracle_reference')
         self.assertIn('missing', row['reason'].lower())
         self.assertTrue(self.store.artifacts.read(ArtifactRef(**row['log_ref'])))
+        logs = json.loads(self.store.artifacts.read(ArtifactRef(**row['log_ref'])))
+        self.assertEqual(len(logs), 1, 'Missing dependencies must stop before executing the Oracle')
+        self.assertEqual(logs[0]['exit_code'], 0, 'The selected Python must actually execute the probe')
+        missing = json.loads(logs[0]['stdout'])['missing']
+        self.assertIn('jax', missing)
+        self.assertIn('numpy', missing)
 
     async def test_cpu_oracle_failure_cannot_be_replaced_by_unavailable_for_same_drafts(self):
         from rsi_kernel_agent.workflow import offline_checks
@@ -256,7 +268,7 @@ class OfflineCheckTests(unittest.IsolatedAsyncioTestCase):
         await self.test_real_subprocess_frozen_oracle_fixture_records_outputs_not_candidate_correctness()
 
     async def test_cpu_scratch_is_removed_after_archiving_outcome(self):
-        report = self.check(cpu_python=sys.executable)
+        report = self.check(cpu_python=self.python_without_cpu_dependencies())
         self.assertEqual(self.statuses(report)['oracle_reference'], 'unavailable')
         self.assertEqual(list((self.root / 'checks').glob('oracle-*')), [])
         row = next(r for r in report['checks'] if r['kind'] == 'oracle_reference')

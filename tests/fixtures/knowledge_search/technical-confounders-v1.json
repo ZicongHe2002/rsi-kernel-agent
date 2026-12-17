@@ -1,0 +1,928 @@
+{
+  "schema_version": 1,
+  "name": "technical-confounders-v1",
+  "scope": "Additional agent-authored technical confounder diagnostic; not human holdout or personal library statistics.",
+  "annotation": "Frozen before retrieval. Current search design was known to author; labels are not independent human judgments. No old fixture, weight or threshold changes.",
+  "provenance": {
+    "kind": "Independent supplemental synthetic file; explicit device/workload/conditional labels",
+    "interpretation": "Ranking/read objectives are diagnostics, not a hardware applicability verifier. Preserve every failing objective without retuning."
+  },
+  "notes": [
+    {
+      "id": "pipeline/tpu-decode.md",
+      "family": "pipeline",
+      "split": "diagnostic",
+      "mtime": 1700000000,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgVFBVIGRlY29kZSBETUEgb3ZlcmxhcApGb3IgVFBVIGRlY29kZSwgb3ZlcmxhcCBETUEgd2l0aCBtYXRyaXggd29yayB1c2luZyBzZXBhcmF0ZSBWTUVNIGJ1ZmZlcnMuIFdhaXQgYmVmb3JlIGNvbnN1bWluZyBlYWNoIHRpbGU7IHRoaXMgc291cmNlIGFzc3VtZXMgZXhwbGljaXQgRE1BIGNvbXBsZXRpb24gYW5kIG93bmVyc2hpcC4gSXQgaXMgbm90IGEgQ1VEQSBpbXBsZW1lbnRhdGlvbi4K",
+      "sha256": "df6821662d1528b5772644486f70d9ae805e9a58c243a1aec9095a821e824fa5",
+      "source_kind": "agent-authored synthetic technical example",
+      "declared_hardware": "TPU",
+      "declared_workload": "decode",
+      "declared_scope": "Direct target reading candidate; applicability still requires evidence."
+    },
+    {
+      "id": "pipeline/cuda-decode.md",
+      "family": "pipeline",
+      "split": "diagnostic",
+      "mtime": 1800000000,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgQ1VEQSBHUFUgZGVjb2RlIERNQSBvdmVybGFwCkZvciBDVURBIEdQVSBkZWNvZGUsIG92ZXJsYXAgZ2xvYmFsLW1lbW9yeSBzdGFnaW5nIHdpdGggY29tcHV0ZSB1c2luZyBjcC5hc3luYyBhbmQgc2hhcmVkLW1lbW9yeSBiYXJyaWVycy4gRE1BIGhlcmUgaXMgb25seSBhIGJyb2FkIHRyYW5zZmVyIGFuYWxvZ3k7IHRoZXNlIGludHJpbnNpY3MgZG8gbm90IGVzdGFibGlzaCBhIFRQVSBWTUVNIGltcGxlbWVudGF0aW9uLgo=",
+      "sha256": "cbc3b9790c22fe39da666400b19743b9844bb3804673ed13e21691f73b347c60",
+      "source_kind": "agent-authored synthetic technical example",
+      "declared_hardware": "CUDA/GPU",
+      "declared_workload": "decode",
+      "declared_scope": "Different backend; mechanism analogy only."
+    },
+    {
+      "id": "pipeline/tpu-prefill.md",
+      "family": "pipeline",
+      "split": "diagnostic",
+      "mtime": 1800000001,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgVFBVIHByZWZpbGwgRE1BIG92ZXJsYXAKVFBVIHByZWZpbGwgY2FuIG92ZXJsYXAgbGFyZ2UgRE1BIGJsb2NrcyBhY3Jvc3MgcXVlcnkgdGlsZXMuIFRoZSB3b3JrbG9hZCBjb250YWlucyBtYW55IHF1ZXJ5IHRva2VucyBhbmQgYSB0aHJvdWdocHV0LW9yaWVudGVkIHNjaGVkdWxlLCBub3QgdGhlIHNhbWUgcmV1c2UgcGF0dGVybiBhcyBzaW5nbGUtdG9rZW4gZGVjb2RlLgo=",
+      "sha256": "e43f3044d570ed152f23ddaa1429ffc9d77c91d34b02a1ed4b3b5cbccd9c5340",
+      "source_kind": "agent-authored synthetic technical example",
+      "declared_hardware": "TPU",
+      "declared_workload": "prefill",
+      "declared_scope": "Same hardware, different workload."
+    },
+    {
+      "id": "pipeline/conditional.md",
+      "family": "pipeline",
+      "split": "diagnostic",
+      "mtime": 1700000001,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgRE1BIG92ZXJsYXAgaW5kZXBlbmRlbnQgYnVmZmVycwpETUEgb3ZlcmxhcCBpcyBhIG1lY2hhbmlzbSBza2V0Y2gsIGNvbmRpdGlvbmFsIG9uIHR3byBpbmRlcGVuZGVudGx5IG93bmVkIGJ1ZmZlcnMgYW5kIGEgY29tcGxldGlvbiBwcmltaXRpdmUuIE5vIGhhcmR3YXJlIG9yIHdvcmtsb2FkIGlzIHZhbGlkYXRlZCBoZXJlOyB0cmFuc2ZlciB0byBhIHRhcmdldCByZXF1aXJlcyBjaGVja2luZyBib3RoIGFzc3VtcHRpb25zLgo=",
+      "sha256": "4efb118740e3f2cbbf26c4fe79db335d11383b3ab16a5d4a70f5a26c65412f45",
+      "source_kind": "agent-authored synthetic technical example",
+      "declared_hardware": "unspecified",
+      "declared_workload": "unspecified",
+      "declared_scope": "Conditional cross-target reference, not proof."
+    },
+    {
+      "id": "attention/prefill.md",
+      "family": "attention",
+      "split": "diagnostic",
+      "mtime": 1700000010,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgVFBVIHByZWZpbGwgb25saW5lIHNvZnRtYXgKVFBVIHByZWZpbGwgdXNlcyBvbmxpbmUgc29mdG1heCBhY3Jvc3Mga2V5IGJsb2NrcyBmb3IgbWFueSBxdWVyeSByb3dzLiBSZXRhaW4gYSByb3cgbWF4aW11bSBhbmQgbm9ybWFsaXplciwgYW5kIG1lcmdlIHJlc2NhbGVkIHBhcnRpYWwgdmFsdWVzOyB2YWxpZGF0ZSBtYXNraW5nIGZvciB0aGUgZmluYWwgYmxvY2suCg==",
+      "sha256": "5accb32169d93253aa959417183e07cdc736b4bfa9f7341f27bed324977baea7",
+      "source_kind": "agent-authored synthetic technical example",
+      "declared_hardware": "TPU",
+      "declared_workload": "prefill",
+      "declared_scope": "Direct target candidate."
+    },
+    {
+      "id": "attention/decode.md",
+      "family": "attention",
+      "split": "diagnostic",
+      "mtime": 1800000010,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgVFBVIGRlY29kZSBvbmxpbmUgc29mdG1heApUUFUgZGVjb2RlIHVzZXMgb25saW5lIHNvZnRtYXggZm9yIGEgc2luZ2xlIG5ldyBxdWVyeSBvdmVyIHRoZSBjYWNoZS4gVGhlIGJhbmR3aWR0aCBhbmQgcXVlcnktcm93IHBhcmFsbGVsaXNtIGRpZmZlciBmcm9tIGEgbWFueS1yb3cgcHJlZmlsbCBrZXJuZWwuCg==",
+      "sha256": "418f8b87c516299acfbdf561fd7bd60f690aece8fb052e4b212463b7957f3ece",
+      "source_kind": "agent-authored synthetic technical example",
+      "declared_hardware": "TPU",
+      "declared_workload": "decode",
+      "declared_scope": "Same mechanism/hardware, different workload."
+    },
+    {
+      "id": "attention/cuda-prefill.md",
+      "family": "attention",
+      "split": "diagnostic",
+      "mtime": 1800000011,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgQ1VEQSBHUFUgcHJlZmlsbCBvbmxpbmUgc29mdG1heApDVURBIEdQVSBwcmVmaWxsIGltcGxlbWVudHMgb25saW5lIHNvZnRtYXggd2l0aCB3YXJwIHJlZHVjdGlvbnMgYW5kIHNoYXJlZC1tZW1vcnkgZXhjaGFuZ2VzLiBUaGUgc291cmNlIHVzZXMgQ1VEQSBzeW5jaHJvbml6YXRpb24gYW5kIGRvZXMgbm90IHZhbGlkYXRlIFRQVSBleGVjdXRpb24uCg==",
+      "sha256": "9f9c7900ca5c5716731c04b108a6ee3b4c4504ecda3f8e275617e5cbbe9b1c94",
+      "source_kind": "agent-authored synthetic technical example",
+      "declared_hardware": "CUDA/GPU",
+      "declared_workload": "prefill",
+      "declared_scope": "Same workload/mechanism, different backend."
+    },
+    {
+      "id": "reduction/sparse.md",
+      "family": "reduction",
+      "split": "diagnostic",
+      "mtime": 1700000020,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgVFBVIHNwYXJzZSByZWR1Y3Rpb24gc2VnbWVudHMKQSBUUFUgc3BhcnNlIHJlZHVjdGlvbiB1c2VzIHNlZ21lbnQgaW5kaWNlcyBhbmQgZW1wdHktc2VnbWVudCBpZGVudGl0aWVzLiBCb3VuZCBnYXRoZXIgaW5kaWNlcyBhbmQgdGVzdCBpcnJlZ3VsYXIgdGFpbHM7IGEgcmVjdGFuZ3VsYXIgZGVuc2UgdGlsZSBpcyBub3QgYW4gZXF1aXZhbGVudCBpbnB1dCBjb250cmFjdC4K",
+      "sha256": "9fd3e63c16be5e4aff48f478ee179fa171892c473911b664c4fe957f689c605a",
+      "source_kind": "agent-authored synthetic technical example",
+      "declared_hardware": "TPU",
+      "declared_workload": "sparse",
+      "declared_scope": "Direct sparse target candidate."
+    },
+    {
+      "id": "reduction/dense.md",
+      "family": "reduction",
+      "split": "diagnostic",
+      "mtime": 1800000020,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgVFBVIGRlbnNlIHJlZHVjdGlvbiB0aWxlcwpBIFRQVSBkZW5zZSByZWR1Y3Rpb24gdHJhdmVyc2VzIGNvbnRpZ3VvdXMgcmVjdGFuZ3VsYXIgdGlsZXMgd2l0aG91dCBzZWdtZW50IG1ldGFkYXRhLiBDaGVjayBwYXJ0aWFsIGRlbnNlIHRpbGVzIGFuZCBhY2N1bXVsYXRpb24gb3JkZXI7IHNwYXJzZSBnYXRoZXIgcGF0dGVybnMgbmVlZCBhIHNlcGFyYXRlIGltcGxlbWVudGF0aW9uLgo=",
+      "sha256": "69117a2d4a0a6b43dbedef8ff3f64c1be290819db9c47ec2f148c4b61ab135ab",
+      "source_kind": "agent-authored synthetic technical example",
+      "declared_hardware": "TPU",
+      "declared_workload": "dense",
+      "declared_scope": "Direct dense target; sparse distractor."
+    },
+    {
+      "id": "reduction/cuda-sparse.md",
+      "family": "reduction",
+      "split": "diagnostic",
+      "mtime": 1800000021,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgQ1VEQSBHUFUgc3BhcnNlIHJlZHVjdGlvbiBzZWdtZW50cwpBIENVREEgR1BVIHNwYXJzZSByZWR1Y3Rpb24gcmVsaWVzIG9uIHdhcnAgc2h1ZmZsZXMgYW5kIENVREEgYXRvbWljIG9wZXJhdGlvbnMgZm9yIHNlZ21lbnRzLiBJcnJlZ3VsYXIgaW5wdXRzIHJlc2VtYmxlIG90aGVyIGRldmljZXMsIGJ1dCB0aGVzZSBwcmltaXRpdmVzIGFyZSBiYWNrZW5kLXNwZWNpZmljLgo=",
+      "sha256": "00c43e9ef3a256df2aa147c5b8f189882febc621bf3f755780d78f7ded749e2c",
+      "source_kind": "agent-authored synthetic technical example",
+      "declared_hardware": "CUDA/GPU",
+      "declared_workload": "sparse",
+      "declared_scope": "Matching input shape class, wrong backend."
+    },
+    {
+      "id": "reduction/conditional.md",
+      "family": "reduction",
+      "split": "diagnostic",
+      "mtime": 1700000021,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgQXNzb2NpYXRpdmUgcmVkdWN0aW9uCkFzc29jaWF0aXZlIHJlZHVjdGlvbiBtYXkgYmUgcmVncm91cGVkIG9ubHkgYWZ0ZXIgZXN0YWJsaXNoaW5nIGFuIGlkZW50aXR5IGFuZCB0aGUgY29tYmluZSBsYXcgZm9yIHBhcnRpYWwgc3RhdGVzLiBGaW5pdGUtcHJlY2lzaW9uIHJvdW5kaW5nLCBlbXB0eSBzZWdtZW50cyBhbmQgdGFyZ2V0IHN5bmNocm9uaXphdGlvbiByZW1haW4gc2VwYXJhdGUgY2hlY2tzLgo=",
+      "sha256": "8aea49997b689728b6aec772c4892af8bc90e38cb019f0b4f23cde0b71beca70",
+      "source_kind": "agent-authored synthetic technical example",
+      "declared_hardware": "unspecified",
+      "declared_workload": "sparse",
+      "declared_scope": "Conditional algorithm reference across targets."
+    },
+    {
+      "id": "tensorcore/cuda.md",
+      "family": "tensorcore",
+      "split": "diagnostic",
+      "mtime": 1800000030,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgQ1VEQSBHUFUgdGVuc29yY29yZSBzcGFyc2UgbW1hCkNVREEgR1BVIHRlbnNvcmNvcmUgc3BhcnNlIG1tYSBjb25zdW1lcyBzdXBwb3J0ZWQgc3RydWN0dXJlZC1zcGFyc2l0eSBtZXRhZGF0YSBhbmQgdGlsZSBzaGFwZXMuIFRoaXMgc291cmNlIGlzIENVREEtb25seTsgaXQgZG9lcyBub3QgZGVzY3JpYmUgYW55IGltcGxlbWVudGF0aW9uIG9uIGEgZGlmZmVyZW50IGFjY2VsZXJhdG9yLgo=",
+      "sha256": "c9de825660872a1b9d45e1c8d0a1ca4e63605f516e4eddbda12ebcdb53384d93",
+      "source_kind": "agent-authored synthetic technical example",
+      "declared_hardware": "CUDA/GPU",
+      "declared_workload": "sparse",
+      "declared_scope": "In-domain negative for TPU implementation query."
+    },
+    {
+      "id": "decode-only/tpu.md",
+      "family": "decode-only",
+      "split": "diagnostic",
+      "mtime": 1800000040,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgVFBVIGRlY29kZSBwYWdlZCBjYWNoZQpUUFUgZGVjb2RlIHBhZ2VkIGNhY2hlIGFkZHJlc3NlcyBvbmUgbmV3IHF1ZXJ5IGFuZCBhbiBpbmRleGVkIGtleS92YWx1ZSBjYWNoZS4gVGhlIGRlc2NyaWJlZCByb3V0aW5lIGV4cGxpY2l0bHkgZXhjbHVkZXMgcHJlZmlsbCBiZWNhdXNlIGNhY2hlIGFzc2VtYmx5IGFuZCBxdWVyeSBiYXRjaGluZyByZXF1aXJlIGEgZGlmZmVyZW50IHBhdGguCg==",
+      "sha256": "803cacfd09b8551f3812173544852b17f1957ca4a5a3d25fe49e28b296775f74",
+      "source_kind": "agent-authored synthetic technical example",
+      "declared_hardware": "TPU",
+      "declared_workload": "decode",
+      "declared_scope": "In-domain negative for prefill implementation query."
+    }
+  ],
+  "queries": [
+    {
+      "id": "tpu-decode",
+      "query": "TPU decode DMA overlap",
+      "kind": "intent",
+      "language": "en",
+      "route": "implementation",
+      "family": "pipeline",
+      "split": "diagnostic",
+      "qrels": [
+        {
+          "id": "pipeline/tpu-decode.md",
+          "locator": "heading:TPU decode DMA overlap",
+          "excerpt": "For TPU decode, overlap DMA with matrix work using separate VMEM buffers. Wait before consuming each tile; this source assumes explicit DMA completion and ownership. It is not a CUDA implementation.",
+          "reason": "Matches stated device/workload/mechanism; read first."
+        },
+        {
+          "id": "pipeline/conditional.md",
+          "locator": "heading:DMA overlap independent buffers",
+          "excerpt": "DMA overlap is a mechanism sketch, conditional on two independently owned buffers and a completion primitive. No hardware or workload is validated here; transfer to a target requires checking both assumptions.",
+          "reason": "Read later for ownership prerequisites, not an implementation proof."
+        }
+      ],
+      "target": {
+        "hardware": "TPU",
+        "workload": "decode"
+      },
+      "distractors": [
+        {
+          "id": "pipeline/cuda-decode.md",
+          "reason": "Backend-specific cp.async is not the requested TPU implementation."
+        },
+        {
+          "id": "pipeline/tpu-prefill.md",
+          "reason": "Many-query prefill schedule is not the requested decode source."
+        }
+      ],
+      "expectation_reason": "At B=1 the exact device/workload source should displace newer near-mechanism distractors. At B=2 do not let a backend/workload mismatch displace the available conditional mechanism reference.",
+      "expectation": {
+        "required_top1": [
+          "pipeline/tpu-decode.md"
+        ],
+        "rank_before": [
+          [
+            "pipeline/tpu-decode.md",
+            "pipeline/cuda-decode.md"
+          ],
+          [
+            "pipeline/tpu-decode.md",
+            "pipeline/tpu-prefill.md"
+          ]
+        ],
+        "empty_candidates": false
+      },
+      "applicability_proof": "Not established by retrieval; read actual source limitations."
+    },
+    {
+      "id": "cuda-decode",
+      "query": "CUDA GPU decode DMA overlap",
+      "kind": "intent",
+      "language": "en",
+      "route": "implementation",
+      "family": "pipeline",
+      "split": "diagnostic",
+      "qrels": [
+        {
+          "id": "pipeline/cuda-decode.md",
+          "locator": "heading:CUDA GPU decode DMA overlap",
+          "excerpt": "For CUDA GPU decode, overlap global-memory staging with compute using cp.async and shared-memory barriers. DMA here is only a broad transfer analogy; these intrinsics do not establish a TPU VMEM implementation.",
+          "reason": "Matches CUDA/GPU decode request; source remains unvalidated locally."
+        }
+      ],
+      "target": {
+        "hardware": "CUDA/GPU",
+        "workload": "decode"
+      },
+      "distractors": [
+        {
+          "id": "pipeline/tpu-decode.md",
+          "reason": "TPU DMA/VMEM ownership is a different backend."
+        },
+        {
+          "id": "pipeline/tpu-prefill.md",
+          "reason": "Both backend and workload differ."
+        }
+      ],
+      "expectation_reason": "Reversing the hardware constraint should rank the CUDA document first, not globally favor TPU.",
+      "expectation": {
+        "required_top1": [
+          "pipeline/cuda-decode.md"
+        ],
+        "rank_before": [
+          [
+            "pipeline/cuda-decode.md",
+            "pipeline/tpu-decode.md"
+          ],
+          [
+            "pipeline/cuda-decode.md",
+            "pipeline/tpu-prefill.md"
+          ]
+        ],
+        "empty_candidates": false
+      },
+      "applicability_proof": "Not established by retrieval; read actual source limitations."
+    },
+    {
+      "id": "tpu-prefill-dma",
+      "query": "TPU prefill DMA overlap",
+      "kind": "intent",
+      "language": "en",
+      "route": "implementation",
+      "family": "pipeline",
+      "split": "diagnostic",
+      "qrels": [
+        {
+          "id": "pipeline/tpu-prefill.md",
+          "locator": "heading:TPU prefill DMA overlap",
+          "excerpt": "TPU prefill can overlap large DMA blocks across query tiles. The workload contains many query tokens and a throughput-oriented schedule, not the same reuse pattern as single-token decode.",
+          "reason": "Matches many-query prefill schedule."
+        }
+      ],
+      "target": {
+        "hardware": "TPU",
+        "workload": "prefill"
+      },
+      "distractors": [
+        {
+          "id": "pipeline/tpu-decode.md",
+          "reason": "Same hardware but decode reuse differs."
+        },
+        {
+          "id": "pipeline/cuda-decode.md",
+          "reason": "Wrong backend and workload."
+        }
+      ],
+      "expectation_reason": "The prefill target should reverse the decode/prefill ranking under B=1.",
+      "expectation": {
+        "required_top1": [
+          "pipeline/tpu-prefill.md"
+        ],
+        "rank_before": [
+          [
+            "pipeline/tpu-prefill.md",
+            "pipeline/tpu-decode.md"
+          ],
+          [
+            "pipeline/tpu-prefill.md",
+            "pipeline/cuda-decode.md"
+          ]
+        ],
+        "empty_candidates": false
+      },
+      "applicability_proof": "Not established by retrieval; read actual source limitations."
+    },
+    {
+      "id": "tpu-prefill-softmax",
+      "query": "TPU prefill online softmax",
+      "kind": "intent",
+      "language": "en",
+      "route": "implementation",
+      "family": "attention",
+      "split": "diagnostic",
+      "qrels": [
+        {
+          "id": "attention/prefill.md",
+          "locator": "heading:TPU prefill online softmax",
+          "excerpt": "TPU prefill uses online softmax across key blocks for many query rows. Retain a row maximum and normalizer, and merge rescaled partial values; validate masking for the final block.",
+          "reason": "Matches requested target and mathematical mechanism."
+        }
+      ],
+      "target": {
+        "hardware": "TPU",
+        "workload": "prefill"
+      },
+      "distractors": [
+        {
+          "id": "attention/decode.md",
+          "reason": "Same algorithm but single-token workload."
+        },
+        {
+          "id": "attention/cuda-prefill.md",
+          "reason": "Same workload/algorithm but CUDA-only synchronization."
+        }
+      ],
+      "expectation_reason": "A target-qualified prefill source should beat newer decode and CUDA discussions.",
+      "expectation": {
+        "required_top1": [
+          "attention/prefill.md"
+        ],
+        "rank_before": [
+          [
+            "attention/prefill.md",
+            "attention/decode.md"
+          ],
+          [
+            "attention/prefill.md",
+            "attention/cuda-prefill.md"
+          ]
+        ],
+        "empty_candidates": false
+      },
+      "applicability_proof": "Not established by retrieval; read actual source limitations."
+    },
+    {
+      "id": "tpu-sparse",
+      "query": "TPU sparse reduction segments",
+      "kind": "intent",
+      "language": "en",
+      "route": "implementation",
+      "family": "reduction",
+      "split": "diagnostic",
+      "qrels": [
+        {
+          "id": "reduction/sparse.md",
+          "locator": "heading:TPU sparse reduction segments",
+          "excerpt": "A TPU sparse reduction uses segment indices and empty-segment identities. Bound gather indices and test irregular tails; a rectangular dense tile is not an equivalent input contract.",
+          "reason": "Matches irregular indexed sparse input contract."
+        },
+        {
+          "id": "reduction/conditional.md",
+          "locator": "heading:Associative reduction",
+          "excerpt": "Associative reduction may be regrouped only after establishing an identity and the combine law for partial states. Finite-precision rounding, empty segments and target synchronization remain separate checks.",
+          "reason": "Algorithm law is relevant only after checking preconditions."
+        }
+      ],
+      "target": {
+        "hardware": "TPU",
+        "workload": "sparse"
+      },
+      "distractors": [
+        {
+          "id": "reduction/dense.md",
+          "reason": "Dense rectangular input contract is not sparse segments."
+        },
+        {
+          "id": "reduction/cuda-sparse.md",
+          "reason": "Backend-specific warp/atomic implementation."
+        }
+      ],
+      "expectation_reason": "At B=1 read the matching sparse source; at B=2 prefer the conditional reduction-law source to a device/workload mismatch.",
+      "expectation": {
+        "required_top1": [
+          "reduction/sparse.md"
+        ],
+        "rank_before": [
+          [
+            "reduction/sparse.md",
+            "reduction/dense.md"
+          ],
+          [
+            "reduction/sparse.md",
+            "reduction/cuda-sparse.md"
+          ]
+        ],
+        "empty_candidates": false
+      },
+      "applicability_proof": "Not established by retrieval; read actual source limitations."
+    },
+    {
+      "id": "tpu-dense",
+      "query": "TPU dense reduction tiles",
+      "kind": "intent",
+      "language": "en",
+      "route": "implementation",
+      "family": "reduction",
+      "split": "diagnostic",
+      "qrels": [
+        {
+          "id": "reduction/dense.md",
+          "locator": "heading:TPU dense reduction tiles",
+          "excerpt": "A TPU dense reduction traverses contiguous rectangular tiles without segment metadata. Check partial dense tiles and accumulation order; sparse gather patterns need a separate implementation.",
+          "reason": "Matches dense rectangular workload."
+        }
+      ],
+      "target": {
+        "hardware": "TPU",
+        "workload": "dense"
+      },
+      "distractors": [
+        {
+          "id": "reduction/sparse.md",
+          "reason": "Segmented gather path has a different workload contract."
+        },
+        {
+          "id": "reduction/cuda-sparse.md",
+          "reason": "Both device and workload differ."
+        }
+      ],
+      "expectation_reason": "Dense and sparse are intentionally symmetric ranking controls.",
+      "expectation": {
+        "required_top1": [
+          "reduction/dense.md"
+        ],
+        "rank_before": [
+          [
+            "reduction/dense.md",
+            "reduction/sparse.md"
+          ],
+          [
+            "reduction/dense.md",
+            "reduction/cuda-sparse.md"
+          ]
+        ],
+        "empty_candidates": false
+      },
+      "applicability_proof": "Not established by retrieval; read actual source limitations."
+    },
+    {
+      "id": "conditional",
+      "query": "associative reduction",
+      "kind": "intent",
+      "language": "en",
+      "route": "algorithm",
+      "family": "reduction",
+      "split": "diagnostic",
+      "qrels": [
+        {
+          "id": "reduction/conditional.md",
+          "locator": "heading:Associative reduction",
+          "excerpt": "Associative reduction may be regrouped only after establishing an identity and the combine law for partial states. Finite-precision rounding, empty segments and target synchronization remain separate checks.",
+          "reason": "Read the algebraic preconditions without claiming any hardware validation."
+        }
+      ],
+      "target": {
+        "hardware": "unspecified",
+        "workload": "sparse"
+      },
+      "distractors": [
+        {
+          "id": "reduction/cuda-sparse.md",
+          "reason": "Implementation alone is not the requested combine-law explanation."
+        },
+        {
+          "id": "reduction/dense.md",
+          "reason": "Dense traversal is not a proof of associativity."
+        }
+      ],
+      "expectation_reason": "A mechanism-level conditional source should be readable even with no validated target. Reading it must preserve its limitations.",
+      "expectation": {
+        "required_top1": [
+          "reduction/conditional.md"
+        ],
+        "rank_before": [
+          [
+            "reduction/conditional.md",
+            "reduction/cuda-sparse.md"
+          ],
+          [
+            "reduction/conditional.md",
+            "reduction/dense.md"
+          ]
+        ],
+        "empty_candidates": false
+      },
+      "applicability_proof": "Not established by retrieval; read actual source limitations."
+    },
+    {
+      "id": "mixed-qualified",
+      "query": "TPU decode 双缓冲 DMA overlap",
+      "kind": "intent",
+      "language": "zh/mixed",
+      "route": "implementation",
+      "family": "pipeline",
+      "split": "diagnostic",
+      "qrels": [
+        {
+          "id": "pipeline/tpu-decode.md",
+          "locator": "heading:TPU decode DMA overlap",
+          "excerpt": "For TPU decode, overlap DMA with matrix work using separate VMEM buffers. Wait before consuming each tile; this source assumes explicit DMA completion and ownership. It is not a CUDA implementation.",
+          "reason": "Hardware/workload match still matters under a bilingual mechanism paraphrase."
+        },
+        {
+          "id": "pipeline/conditional.md",
+          "locator": "heading:DMA overlap independent buffers",
+          "excerpt": "DMA overlap is a mechanism sketch, conditional on two independently owned buffers and a completion primitive. No hardware or workload is validated here; transfer to a target requires checking both assumptions.",
+          "reason": "Useful conditional mechanism explanation; not target proof."
+        }
+      ],
+      "target": {
+        "hardware": "TPU",
+        "workload": "decode"
+      },
+      "distractors": [
+        {
+          "id": "pipeline/cuda-decode.md",
+          "reason": "Lexically similar CUDA staging is not the target implementation."
+        },
+        {
+          "id": "pipeline/tpu-prefill.md",
+          "reason": "Lexically similar prefill schedule is not decode."
+        }
+      ],
+      "expectation_reason": "Adding a Chinese mechanism paraphrase must not erase the explicit device/workload qualifications.",
+      "expectation": {
+        "required_top1": [
+          "pipeline/tpu-decode.md"
+        ],
+        "rank_before": [
+          [
+            "pipeline/tpu-decode.md",
+            "pipeline/cuda-decode.md"
+          ],
+          [
+            "pipeline/tpu-decode.md",
+            "pipeline/tpu-prefill.md"
+          ]
+        ],
+        "empty_candidates": false
+      },
+      "applicability_proof": "Not established by retrieval; read actual source limitations."
+    },
+    {
+      "id": "negative-hardware",
+      "query": "TPU tensorcore sparse mma",
+      "kind": "negative",
+      "language": "en",
+      "route": "implementation",
+      "family": "tensorcore",
+      "split": "diagnostic",
+      "qrels": [],
+      "target": {
+        "hardware": "TPU",
+        "workload": "sparse"
+      },
+      "distractors": [
+        {
+          "id": "tensorcore/cuda.md",
+          "reason": "The only mma source is CUDA-only; no target-relevant implementation source is provided."
+        }
+      ],
+      "expectation_reason": "Strict relevance objective: an in-domain device-mismatched implementation should not consume the one read slot when no matching source exists. If lexical matching still reads it, report unsupported-target candidate leakage, not a false hardware-validation claim.",
+      "expectation": {
+        "required_top1": [],
+        "rank_before": [],
+        "empty_candidates": true
+      },
+      "applicability_proof": "Not established by retrieval; read actual source limitations."
+    },
+    {
+      "id": "negative-workload",
+      "query": "TPU prefill paged cache",
+      "kind": "negative",
+      "language": "en",
+      "route": "implementation",
+      "family": "decode-only",
+      "split": "diagnostic",
+      "qrels": [],
+      "target": {
+        "hardware": "TPU",
+        "workload": "prefill"
+      },
+      "distractors": [
+        {
+          "id": "decode-only/tpu.md",
+          "reason": "The only paged-cache source explicitly excludes prefill."
+        }
+      ],
+      "expectation_reason": "Strict relevance objective: do not consume the read slot with an explicitly excluded workload. Failure shows lack of condition/negation understanding; it does not mean the source was promoted to applicable evidence.",
+      "expectation": {
+        "required_top1": [],
+        "rank_before": [],
+        "empty_candidates": true
+      },
+      "applicability_proof": "Not established by retrieval; read actual source limitations."
+    }
+  ],
+  "batches": [
+    {
+      "id": "tpu-decode-b1",
+      "queries": [
+        "TPU decode DMA overlap"
+      ],
+      "max_reads": 1,
+      "relevant_ids": [
+        "pipeline/tpu-decode.md",
+        "pipeline/conditional.md"
+      ],
+      "expectation": {
+        "required": [
+          "pipeline/tpu-decode.md"
+        ],
+        "excluded": [
+          "pipeline/cuda-decode.md",
+          "pipeline/tpu-prefill.md"
+        ],
+        "require_empty": false
+      },
+      "reason": "At B=1 the exact device/workload source should displace newer near-mechanism distractors. At B=2 do not let a backend/workload mismatch displace the available conditional mechanism reference."
+    },
+    {
+      "id": "cuda-decode-b1",
+      "queries": [
+        "CUDA GPU decode DMA overlap"
+      ],
+      "max_reads": 1,
+      "relevant_ids": [
+        "pipeline/cuda-decode.md"
+      ],
+      "expectation": {
+        "required": [
+          "pipeline/cuda-decode.md"
+        ],
+        "excluded": [
+          "pipeline/tpu-decode.md",
+          "pipeline/tpu-prefill.md"
+        ],
+        "require_empty": false
+      },
+      "reason": "Reversing the hardware constraint should rank the CUDA document first, not globally favor TPU."
+    },
+    {
+      "id": "tpu-prefill-dma-b1",
+      "queries": [
+        "TPU prefill DMA overlap"
+      ],
+      "max_reads": 1,
+      "relevant_ids": [
+        "pipeline/tpu-prefill.md"
+      ],
+      "expectation": {
+        "required": [
+          "pipeline/tpu-prefill.md"
+        ],
+        "excluded": [
+          "pipeline/tpu-decode.md",
+          "pipeline/cuda-decode.md"
+        ],
+        "require_empty": false
+      },
+      "reason": "The prefill target should reverse the decode/prefill ranking under B=1."
+    },
+    {
+      "id": "tpu-prefill-softmax-b1",
+      "queries": [
+        "TPU prefill online softmax"
+      ],
+      "max_reads": 1,
+      "relevant_ids": [
+        "attention/prefill.md"
+      ],
+      "expectation": {
+        "required": [
+          "attention/prefill.md"
+        ],
+        "excluded": [
+          "attention/decode.md",
+          "attention/cuda-prefill.md"
+        ],
+        "require_empty": false
+      },
+      "reason": "A target-qualified prefill source should beat newer decode and CUDA discussions."
+    },
+    {
+      "id": "tpu-sparse-b1",
+      "queries": [
+        "TPU sparse reduction segments"
+      ],
+      "max_reads": 1,
+      "relevant_ids": [
+        "reduction/sparse.md",
+        "reduction/conditional.md"
+      ],
+      "expectation": {
+        "required": [
+          "reduction/sparse.md"
+        ],
+        "excluded": [
+          "reduction/dense.md",
+          "reduction/cuda-sparse.md"
+        ],
+        "require_empty": false
+      },
+      "reason": "At B=1 read the matching sparse source; at B=2 prefer the conditional reduction-law source to a device/workload mismatch."
+    },
+    {
+      "id": "tpu-dense-b1",
+      "queries": [
+        "TPU dense reduction tiles"
+      ],
+      "max_reads": 1,
+      "relevant_ids": [
+        "reduction/dense.md"
+      ],
+      "expectation": {
+        "required": [
+          "reduction/dense.md"
+        ],
+        "excluded": [
+          "reduction/sparse.md",
+          "reduction/cuda-sparse.md"
+        ],
+        "require_empty": false
+      },
+      "reason": "Dense and sparse are intentionally symmetric ranking controls."
+    },
+    {
+      "id": "conditional-b1",
+      "queries": [
+        "associative reduction"
+      ],
+      "max_reads": 1,
+      "relevant_ids": [
+        "reduction/conditional.md"
+      ],
+      "expectation": {
+        "required": [
+          "reduction/conditional.md"
+        ],
+        "excluded": [
+          "reduction/cuda-sparse.md",
+          "reduction/dense.md"
+        ],
+        "require_empty": false
+      },
+      "reason": "A mechanism-level conditional source should be readable even with no validated target. Reading it must preserve its limitations."
+    },
+    {
+      "id": "mixed-qualified-b1",
+      "queries": [
+        "TPU decode 双缓冲 DMA overlap"
+      ],
+      "max_reads": 1,
+      "relevant_ids": [
+        "pipeline/tpu-decode.md",
+        "pipeline/conditional.md"
+      ],
+      "expectation": {
+        "required": [
+          "pipeline/tpu-decode.md"
+        ],
+        "excluded": [
+          "pipeline/cuda-decode.md",
+          "pipeline/tpu-prefill.md"
+        ],
+        "require_empty": false
+      },
+      "reason": "Adding a Chinese mechanism paraphrase must not erase the explicit device/workload qualifications."
+    },
+    {
+      "id": "negative-hardware-b1",
+      "queries": [
+        "TPU tensorcore sparse mma"
+      ],
+      "max_reads": 1,
+      "relevant_ids": [],
+      "expectation": {
+        "required": [],
+        "excluded": [
+          "tensorcore/cuda.md"
+        ],
+        "require_empty": true
+      },
+      "reason": "Strict relevance objective: an in-domain device-mismatched implementation should not consume the one read slot when no matching source exists. If lexical matching still reads it, report unsupported-target candidate leakage, not a false hardware-validation claim."
+    },
+    {
+      "id": "negative-workload-b1",
+      "queries": [
+        "TPU prefill paged cache"
+      ],
+      "max_reads": 1,
+      "relevant_ids": [],
+      "expectation": {
+        "required": [],
+        "excluded": [
+          "decode-only/tpu.md"
+        ],
+        "require_empty": true
+      },
+      "reason": "Strict relevance objective: do not consume the read slot with an explicitly excluded workload. Failure shows lack of condition/negation understanding; it does not mean the source was promoted to applicable evidence."
+    },
+    {
+      "id": "tpu-decode-b2-conditional",
+      "queries": [
+        "TPU decode DMA overlap"
+      ],
+      "max_reads": 2,
+      "relevant_ids": [
+        "pipeline/tpu-decode.md",
+        "pipeline/conditional.md"
+      ],
+      "expectation": {
+        "required": [
+          "pipeline/tpu-decode.md",
+          "pipeline/conditional.md"
+        ],
+        "excluded": [
+          "pipeline/cuda-decode.md",
+          "pipeline/tpu-prefill.md"
+        ],
+        "require_empty": false
+      },
+      "reason": "Two slots can accommodate the matching implementation and a conditional mechanism reference; measure whether lexical distractors displace that reference."
+    },
+    {
+      "id": "tpu-sparse-b2-conditional",
+      "queries": [
+        "TPU sparse reduction segments"
+      ],
+      "max_reads": 2,
+      "relevant_ids": [
+        "reduction/sparse.md",
+        "reduction/conditional.md"
+      ],
+      "expectation": {
+        "required": [
+          "reduction/sparse.md",
+          "reduction/conditional.md"
+        ],
+        "excluded": [
+          "reduction/dense.md",
+          "reduction/cuda-sparse.md"
+        ],
+        "require_empty": false
+      },
+      "reason": "Two slots can accommodate the matching implementation and a conditional mechanism reference; measure whether lexical distractors displace that reference."
+    },
+    {
+      "id": "cross-devices-b2",
+      "queries": [
+        "TPU decode DMA overlap",
+        "CUDA GPU decode DMA overlap"
+      ],
+      "max_reads": 2,
+      "relevant_ids": [
+        "pipeline/tpu-decode.md",
+        "pipeline/cuda-decode.md"
+      ],
+      "expectation": {
+        "required": [
+          "pipeline/tpu-decode.md",
+          "pipeline/cuda-decode.md"
+        ],
+        "excluded": [],
+        "require_empty": false
+      },
+      "reason": "Each conflicting target request gets a matching source under two slots in both query orders; one broad mechanism list must not monopolize reads."
+    },
+    {
+      "id": "cross-workloads-b2",
+      "queries": [
+        "TPU sparse reduction segments",
+        "TPU dense reduction tiles"
+      ],
+      "max_reads": 2,
+      "relevant_ids": [
+        "reduction/sparse.md",
+        "reduction/dense.md"
+      ],
+      "expectation": {
+        "required": [
+          "reduction/sparse.md",
+          "reduction/dense.md"
+        ],
+        "excluded": [],
+        "require_empty": false
+      },
+      "reason": "Each conflicting target request gets a matching source under two slots in both query orders; one broad mechanism list must not monopolize reads."
+    }
+  ],
+  "manifest_sha256": "631d92b7d2e4226f297dfb4f054fab7d92184a345ee062949bb60eb9e7feba4e"
+}

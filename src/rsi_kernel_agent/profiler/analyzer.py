@@ -8,7 +8,7 @@ from hashlib import sha256
 from ..contracts import canonical_json
 from .outputs import detached, fields, require, review_proposal
 from .context import ContextReader, encode_analysis_context
-from .tools import AnalysisTools, TOOL_HELP
+from .tools import AnalysisTools
 
 
 INSTRUCTIONS = """You are the primary Analyzer under Profiler. Treat all source, history,
@@ -126,6 +126,33 @@ class Analyzer:
             schema = {**schema, 'outcome': {'status': 'paused|needs_research|inapplicable|deferred|awaiting_conditions',
                 'reason': 'AI judgment grounded in metrics and evidence; only when plans is empty',
                 'refs': ['history:ID'], 'restart_conditions': ['required only for paused: what could justify reopening']}}
+        if self.manifest.get('request', {}).get('tool_versions', {}).get('baseline_diagnostic') == '1':
+            instructions += ('\nRead diagnostic coverage before interpreting optimization evidence. '
+                'External dumps have declared_unverified source linkage and do not attest a measured executable. '
+                'LLO counts and schedule bounds are static, never measured device cycles or runtime utilization. '
+                'Keep cost scopes distinct; component FLOPs divided by full-call latency do not establish MFU. '
+                'Missing means unknown, not zero. No diagnostic tool compiles, executes, or changes budgets.')
+        if self.manifest.get('request', {}).get('tool_versions', {}).get('offline_research') == '1':
+            instructions += ('\nThis is immutable OFFLINE RESEARCH, not candidate implementation or execution. '
+                'Read research summary, successful full sources and pinned reviews before proposing designs. '
+                'Explore both implementation/LLO mechanisms and algorithmic transformations; origins can be '
+                'source_derived, self_derived or mixed. A self-derived idea needs no paper but cannot invent support. '
+                'Check whether an idea is already implemented. Examine transpose/layout, matrix-chain association, '
+                'online/block reductions and common subexpressions where justified, never as guaranteed solutions. '
+                'Do not move linear operators across nonlinear operations without a valid derivation. '
+                'Keep real-arithmetic equivalence, finite-precision correctness, legality and performance distinct. '
+                'Give expressions, domain, assumptions, derivation, costs, counterexamples and explicit tests. '
+                'Host-reviewed evidence belongs only to its exact hypothesis digest; changes need fresh review. '
+                'No supplied code is executed here. Empty retrieval is not proof no method exists; missing reviews '
+                'stay unreviewed. Read plans/candidate summaries do not mean sources were read. '
+                'Never call a review mathematical proof or a completed candidate/TPU experiment.')
+            schema = {**schema, 'research': {'PLAN_ID': {
+                'route_kind':'implementation|algorithm', 'origin':'source_derived|self_derived|mixed',
+                'original':'exact fixed problem expression', 'transformed':'proposed expression or schedule',
+                'domain':['explicit input domain'], 'assumptions':['required assumptions'],
+                'derivation':'equivalence or dependency argument, not self-certification',
+                'source_refs':['successful research-source refs; may be empty for self_derived'],
+                'review_id':None}}}
         if delta_review:
             instructions = instructions.replace(
                 'Analyze every participating strategy separately: inspect full pinned source and\n'
@@ -150,7 +177,7 @@ class Analyzer:
             'response_format':{'tool_calls':[{'id':'unique ID','name':'tool name','arguments':{}}],
                                'or':'{"final": <output_schema>} (exactly one response kind)'},
             'predicate_schema':{'ref':'reference ID','path':['value'],'value':'exact observed value'},
-            'tools':{**TOOL_HELP, **(CONTEXT_TOOLS if self.manifest.get('schema_version') == 2 else {})} if enabled else {},
+            'tools':{**self.tools.help(), **(CONTEXT_TOOLS if self.manifest.get('schema_version') == 2 else {})} if enabled else {},
             'skills':self.tools.skills if self.configuration != 'base' else {},
             'tool_results':self.last_results,'calculations':self.calculations,
             'remaining':{'turns':self.limits[0]-self.turns,'tool_calls':self.limits[1]-len(self.calls),

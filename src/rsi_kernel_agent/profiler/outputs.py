@@ -43,6 +43,10 @@ def _predicate(observation, catalog):
     require(type(pred['path']) is list and all(type(x) in (int, str) for x in pred['path']), 'Invalid predicate path')
     require(pred['ref'] in observation['refs'], 'Predicate must reference cited input')
     ref = catalog[pred['ref']]
+    if ref.get('kind') in ('BaselineDiagnostic', 'ResearchInput', 'ResearchRetrieval', 'ResearchReview'):
+        return None  # A summary or host review does not certify mathematics or measurements.
+    if ref.get('kind') == 'StaticLLO' and (not pred['path'] or pred['path'][0] != 'summary'):
+        return None
     if ref.get('availability') not in ('available', None):
         return None
     if ref.get('kind') == 'Evidence' and (ref.get('value',{}).get('request_status') != 'completed'
@@ -64,7 +68,7 @@ def _predicate(observation, catalog):
     if ref.get('parent_strategy_id') not in (None, observation['strategy_id']):
         category = 'historical_claim'
     elif kind == 'calculation': category = 'mathematical_prediction'
-    elif kind in ('knowledge', 'Knowledge', 'MethodRecord'): category = 'source_claim'
+    elif kind in ('knowledge', 'Knowledge', 'MethodRecord', 'ResearchSource'): category = 'source_claim'
     elif kind in ('history', 'History', 'SharedProgress'): category = 'historical_claim'
     elif evidence_kind == 'compiler_estimated': category = 'compiler_estimate'
     elif evidence_kind == 'model_predicted': category = 'mathematical_prediction'
@@ -114,8 +118,10 @@ def review_proposal(proposal, manifest, calculations, *, evidence_review=True):
     route_mode = manifest.get('schema_version') == 2
     optional_outcome = route_mode and type(p) is dict and 'outcome' in p
     drafts = [entry['value'] for entry in manifest['references'].values() if entry['kind'] == 'OfflineDraft']
+    research_mode = manifest.get('request', {}).get('tool_versions', {}).get('offline_research') == '1'
     fields(p, 'code_understanding observations hypotheses plans unknowns'
-           + (' outcome' if optional_outcome else '') + (' draft_review' if drafts else ''))
+           + (' outcome' if optional_outcome else '') + (' draft_review' if drafts else '')
+           + (' research' if research_mode else ''))
     if drafts:
         require(len(drafts) == 1, 'Formal input must contain exactly one route draft')
         _review_draft(p, drafts[0])
@@ -216,12 +222,17 @@ def review_proposal(proposal, manifest, calculations, *, evidence_review=True):
     texts(p['unknowns'])
     p['review'] = review
     p['review_enabled'] = evidence_review
+    if research_mode:
+        from .research import review_studies
+        review_studies(p, manifest, calculations)
     return p
 
 
 def validate_result(store, manifest, result):
     from .inputs import load_manifest
     pinned = load_manifest(store, manifest.artifact_ref)
+    require(pinned.to_dict()['request']['tool_versions'].get('offline_research') != '1',
+            'Offline research is not a publication or executable preparation result')
     return _validate_pinned_result(store, pinned, result)
 
 

@@ -23,19 +23,22 @@ from ..memory import MemoryReader, _Index
 _ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9._:-]{0,127}\Z')
 _DIGEST = re.compile(r'[0-9a-f]{64}\Z')
 _PUBLICATION_VALIDATIONS = ContextVar('rsi_publication_validations', default=None)
+_RESEARCH_VALIDATIONS = ContextVar('rsi_research_validations', default=None)
 
 
 @contextmanager
 def _validation_scope():
     """Share recursive validation work only until the root synchronous call returns."""
-    token = None
-    if _PUBLICATION_VALIDATIONS.get() is None:
-        token = _PUBLICATION_VALIDATIONS.set({})
+    tokens = []
+    for variable, initial in ((_PUBLICATION_VALIDATIONS, {}),
+                              (_RESEARCH_VALIDATIONS, {'done': {}, 'active': set()})):
+        if variable.get() is None:
+            tokens.append((variable, variable.set(initial)))
     try:
         yield
     finally:
-        if token is not None:
-            _PUBLICATION_VALIDATIONS.reset(token)
+        for variable, token in reversed(tokens):
+            variable.reset(token)
 
 
 def _require(condition, message):
@@ -112,7 +115,7 @@ class AnalysisRequest:
                 _id(payload['environment'].get(name))
             environment = payload['environment']
             phase = environment.get('analysis_phase')
-            _require(phase in (None, 'offline_preparation', 'execution'), 'Invalid analysis phase')
+            _require(phase in (None, 'offline_preparation', 'execution', 'offline_research'), 'Invalid analysis phase')
             if phase == 'offline_preparation':
                 _id(environment.get('preparation_id'))
                 _require(environment['preparation_id'] == environment['design_batch_id']
@@ -123,6 +126,24 @@ class AnalysisRequest:
                 _id(environment.get('preparation_id'))
         versions = payload['tool_versions']
         _require(type(versions) is dict and bool(versions) and all(type(v) is str and v.strip() for v in versions.values()), 'Tool versions are required')
+        if 'baseline_diagnostic' in versions or 'baseline_diagnostic' in payload['environment']:
+            _require(payload['schema_version'] == 2 and versions.get('route_progress') == '1'
+                     and versions.get('baseline_diagnostic') == '1', 'Unsupported diagnostic input feature')
+            pin = payload['environment'].get('baseline_diagnostic')
+            _fields(pin, 'schema_version bundle_id', 'diagnostic pin')
+            _require(type(pin['schema_version']) is int and pin['schema_version'] == 1, 'Unknown diagnostic pin version')
+            _id(pin['bundle_id'])
+        if ('offline_research' in versions or 'offline_research' in payload['environment']
+                or payload['environment'].get('analysis_phase') == 'offline_research'):
+            _require(payload['schema_version'] == 2 and versions.get('baseline_diagnostic') == '1'
+                     and versions.get('offline_research') == '1'
+                     and payload['environment'].get('analysis_phase') == 'offline_research'
+                     and not any(k in payload['environment'] for k in ('preparation_id', 'offline_route_id')),
+                     'Unsupported offline research feature or execution phase')
+            pin = payload['environment'].get('offline_research')
+            _fields(pin, 'schema_version input_id', 'research pin')
+            _require(type(pin['schema_version']) is int and pin['schema_version'] == 1, 'Unknown research pin version')
+            _id(pin['input_id'])
         return cls(canonical_json(payload))
 
     def to_dict(self):
@@ -475,6 +496,10 @@ def _route_history(index, item, allowed, capture):
 
 
 def _capture_local(store, raw, capture):
+    if raw['tool_versions'].get('offline_research') == '1':
+        _require(capture.format_revision == 8, 'Research requires manifest revision 8')
+        from .research import capture_research_local
+        return capture_research_local(capture, raw)
     task = capture.record(raw['task_id'], Task)
     workload = capture.record(raw['workload_id'], Workload)
     _require(workload.task_id == task.id, 'Workload belongs to another Task')
@@ -584,6 +609,10 @@ def _capture_local(store, raw, capture):
                            'config_artifact': asdict(config_ref), 'history': history, **bundles}
         if raw['schema_version'] == 2:
             strategies[sid]['parent_strategy_id'] = parent_strategy
+        if raw['tool_versions'].get('baseline_diagnostic') == '1':
+            _require(capture.format_revision in (7, 8), 'Diagnostic input requires a diagnostic manifest revision')
+            from ..workflow.diagnostics import capture_diagnostic_inputs
+            capture_diagnostic_inputs(capture, raw, strategies[sid], allowed)
     if raw['environment'].get('offline_route_id') is not None:
         from ..workflow.offline_preparation import capture_draft
         capture_draft(capture, raw, strategies)
@@ -594,7 +623,11 @@ async def capture_inputs(store, knowledge, request):
     """Capture strict independent bindings; missing optional evidence stays explicit."""
     _require(type(request) is AnalysisRequest, 'Expected AnalysisRequest')
     raw = AnalysisRequest.from_dict(request.to_dict()).to_dict()
-    revision = 6 if raw['schema_version'] == 2 and raw['tool_versions'].get('route_progress') == '1' else 2
+    if raw['tool_versions'].get('offline_research') == '1':
+        from .research import capture_research_manifest
+        return capture_research_manifest(store, request)
+    revision = (7 if raw['tool_versions'].get('baseline_diagnostic') == '1' else
+                6 if raw['schema_version'] == 2 and raw['tool_versions'].get('route_progress') == '1' else 2)
     capture = _Capture(store, format_revision=revision)
     with _validation_scope():
         task, workload, strategies = _capture_local(store, raw, capture)
@@ -621,7 +654,7 @@ def _load_manifest(store, artifact_ref):
         raise ValidationError('Invalid manifest JSON') from error
     names = 'schema_version request task workload strategies knowledge references record_refs verified_artifacts issues consistency'
     format_revision = data.get('format_revision', 1)
-    _require(type(format_revision) is int and format_revision in (1, 2, 3, 4, 5, 6), 'Invalid manifest format revision')
+    _require(type(format_revision) is int and format_revision in (1, 2, 3, 4, 5, 6, 7, 8), 'Invalid manifest format revision')
     if 'format_revision' in data:
         names += ' format_revision'
     _require(type(data.get('schema_version')) is int and data['schema_version'] in (1, 2)
@@ -629,6 +662,10 @@ def _load_manifest(store, artifact_ref):
     _fields(data, names + (' route_context' if data['schema_version'] == 2 else ''), 'AnalysisInputManifest')
     request = AnalysisRequest.from_dict(data['request']).to_dict()
     _require(request['schema_version'] == data['schema_version'], 'Manifest and request versions differ')
+    _require((format_revision in (7, 8)) == (request['tool_versions'].get('baseline_diagnostic') == '1'),
+             'Manifest diagnostic feature and format revision differ')
+    _require((format_revision == 8) == (request['tool_versions'].get('offline_research') == '1'),
+             'Manifest research feature and format revision differ')
     for rid, expected in data['record_refs'].items():
         record = store.get(rid)
         _require(type(record).__name__ == expected['kind'] and _digest(record_to_dict(record)) == expected['digest'], 'Referenced record changed')

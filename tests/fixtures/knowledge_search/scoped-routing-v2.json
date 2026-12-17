@@ -1,0 +1,861 @@
+{
+  "schema_version": 2,
+  "name": "scoped-routing-v2",
+  "scope": "Known-failure contract fixture; agent-authored, not independent human holdout or real-library acceptance.",
+  "annotation": "Catalog is authored separately from per-scenario expected lanes/reads. Open examples are NOT closed scopes. Host links cite prerequisites, not author endorsement or applicability.",
+  "query_policy": "New requests separate mechanism query from explicit target. They are NOT the unchanged old hardware-qualified negative queries; broad OR queries can still retrieve unrelated declared matches.",
+  "catalog_file_sha256": "684e5f5e3e22f1feedaf086ace4b05f52c9ac196dd7f32857511b73a59d92f05",
+  "original_technical_file_sha256": "3a06876b78439f15b7e3a40e2c94153be63d9c2d171a01ff1f99a6fcc634c60e",
+  "notes": [
+    {
+      "id": "pipeline/tpu-decode.md",
+      "mtime": 1700000000,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgVFBVIGRlY29kZSBETUEgb3ZlcmxhcApGb3IgVFBVIGRlY29kZSwgb3ZlcmxhcCBETUEgd2l0aCBtYXRyaXggd29yayB1c2luZyBzZXBhcmF0ZSBWTUVNIGJ1ZmZlcnMuIFdhaXQgYmVmb3JlIGNvbnN1bWluZyBlYWNoIHRpbGU7IHRoaXMgc291cmNlIGFzc3VtZXMgZXhwbGljaXQgRE1BIGNvbXBsZXRpb24gYW5kIG93bmVyc2hpcC4gSXQgaXMgbm90IGEgQ1VEQSBpbXBsZW1lbnRhdGlvbi4K",
+      "sha256": "df6821662d1528b5772644486f70d9ae805e9a58c243a1aec9095a821e824fa5"
+    },
+    {
+      "id": "pipeline/cuda-decode.md",
+      "mtime": 1800000000,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgQ1VEQSBHUFUgZGVjb2RlIERNQSBvdmVybGFwCkZvciBDVURBIEdQVSBkZWNvZGUsIG92ZXJsYXAgZ2xvYmFsLW1lbW9yeSBzdGFnaW5nIHdpdGggY29tcHV0ZSB1c2luZyBjcC5hc3luYyBhbmQgc2hhcmVkLW1lbW9yeSBiYXJyaWVycy4gRE1BIGhlcmUgaXMgb25seSBhIGJyb2FkIHRyYW5zZmVyIGFuYWxvZ3k7IHRoZXNlIGludHJpbnNpY3MgZG8gbm90IGVzdGFibGlzaCBhIFRQVSBWTUVNIGltcGxlbWVudGF0aW9uLgo=",
+      "sha256": "cbc3b9790c22fe39da666400b19743b9844bb3804673ed13e21691f73b347c60"
+    },
+    {
+      "id": "pipeline/tpu-prefill.md",
+      "mtime": 1800000001,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgVFBVIHByZWZpbGwgRE1BIG92ZXJsYXAKVFBVIHByZWZpbGwgY2FuIG92ZXJsYXAgbGFyZ2UgRE1BIGJsb2NrcyBhY3Jvc3MgcXVlcnkgdGlsZXMuIFRoZSB3b3JrbG9hZCBjb250YWlucyBtYW55IHF1ZXJ5IHRva2VucyBhbmQgYSB0aHJvdWdocHV0LW9yaWVudGVkIHNjaGVkdWxlLCBub3QgdGhlIHNhbWUgcmV1c2UgcGF0dGVybiBhcyBzaW5nbGUtdG9rZW4gZGVjb2RlLgo=",
+      "sha256": "e43f3044d570ed152f23ddaa1429ffc9d77c91d34b02a1ed4b3b5cbccd9c5340"
+    },
+    {
+      "id": "pipeline/conditional.md",
+      "mtime": 1700000001,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgRE1BIG92ZXJsYXAgaW5kZXBlbmRlbnQgYnVmZmVycwpETUEgb3ZlcmxhcCBpcyBhIG1lY2hhbmlzbSBza2V0Y2gsIGNvbmRpdGlvbmFsIG9uIHR3byBpbmRlcGVuZGVudGx5IG93bmVkIGJ1ZmZlcnMgYW5kIGEgY29tcGxldGlvbiBwcmltaXRpdmUuIE5vIGhhcmR3YXJlIG9yIHdvcmtsb2FkIGlzIHZhbGlkYXRlZCBoZXJlOyB0cmFuc2ZlciB0byBhIHRhcmdldCByZXF1aXJlcyBjaGVja2luZyBib3RoIGFzc3VtcHRpb25zLgo=",
+      "sha256": "4efb118740e3f2cbbf26c4fe79db335d11383b3ab16a5d4a70f5a26c65412f45"
+    },
+    {
+      "id": "attention/prefill.md",
+      "mtime": 1700000010,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgVFBVIHByZWZpbGwgb25saW5lIHNvZnRtYXgKVFBVIHByZWZpbGwgdXNlcyBvbmxpbmUgc29mdG1heCBhY3Jvc3Mga2V5IGJsb2NrcyBmb3IgbWFueSBxdWVyeSByb3dzLiBSZXRhaW4gYSByb3cgbWF4aW11bSBhbmQgbm9ybWFsaXplciwgYW5kIG1lcmdlIHJlc2NhbGVkIHBhcnRpYWwgdmFsdWVzOyB2YWxpZGF0ZSBtYXNraW5nIGZvciB0aGUgZmluYWwgYmxvY2suCg==",
+      "sha256": "5accb32169d93253aa959417183e07cdc736b4bfa9f7341f27bed324977baea7"
+    },
+    {
+      "id": "attention/decode.md",
+      "mtime": 1800000010,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgVFBVIGRlY29kZSBvbmxpbmUgc29mdG1heApUUFUgZGVjb2RlIHVzZXMgb25saW5lIHNvZnRtYXggZm9yIGEgc2luZ2xlIG5ldyBxdWVyeSBvdmVyIHRoZSBjYWNoZS4gVGhlIGJhbmR3aWR0aCBhbmQgcXVlcnktcm93IHBhcmFsbGVsaXNtIGRpZmZlciBmcm9tIGEgbWFueS1yb3cgcHJlZmlsbCBrZXJuZWwuCg==",
+      "sha256": "418f8b87c516299acfbdf561fd7bd60f690aece8fb052e4b212463b7957f3ece"
+    },
+    {
+      "id": "attention/cuda-prefill.md",
+      "mtime": 1800000011,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgQ1VEQSBHUFUgcHJlZmlsbCBvbmxpbmUgc29mdG1heApDVURBIEdQVSBwcmVmaWxsIGltcGxlbWVudHMgb25saW5lIHNvZnRtYXggd2l0aCB3YXJwIHJlZHVjdGlvbnMgYW5kIHNoYXJlZC1tZW1vcnkgZXhjaGFuZ2VzLiBUaGUgc291cmNlIHVzZXMgQ1VEQSBzeW5jaHJvbml6YXRpb24gYW5kIGRvZXMgbm90IHZhbGlkYXRlIFRQVSBleGVjdXRpb24uCg==",
+      "sha256": "9f9c7900ca5c5716731c04b108a6ee3b4c4504ecda3f8e275617e5cbbe9b1c94"
+    },
+    {
+      "id": "reduction/sparse.md",
+      "mtime": 1700000020,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgVFBVIHNwYXJzZSByZWR1Y3Rpb24gc2VnbWVudHMKQSBUUFUgc3BhcnNlIHJlZHVjdGlvbiB1c2VzIHNlZ21lbnQgaW5kaWNlcyBhbmQgZW1wdHktc2VnbWVudCBpZGVudGl0aWVzLiBCb3VuZCBnYXRoZXIgaW5kaWNlcyBhbmQgdGVzdCBpcnJlZ3VsYXIgdGFpbHM7IGEgcmVjdGFuZ3VsYXIgZGVuc2UgdGlsZSBpcyBub3QgYW4gZXF1aXZhbGVudCBpbnB1dCBjb250cmFjdC4K",
+      "sha256": "9fd3e63c16be5e4aff48f478ee179fa171892c473911b664c4fe957f689c605a"
+    },
+    {
+      "id": "reduction/dense.md",
+      "mtime": 1800000020,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgVFBVIGRlbnNlIHJlZHVjdGlvbiB0aWxlcwpBIFRQVSBkZW5zZSByZWR1Y3Rpb24gdHJhdmVyc2VzIGNvbnRpZ3VvdXMgcmVjdGFuZ3VsYXIgdGlsZXMgd2l0aG91dCBzZWdtZW50IG1ldGFkYXRhLiBDaGVjayBwYXJ0aWFsIGRlbnNlIHRpbGVzIGFuZCBhY2N1bXVsYXRpb24gb3JkZXI7IHNwYXJzZSBnYXRoZXIgcGF0dGVybnMgbmVlZCBhIHNlcGFyYXRlIGltcGxlbWVudGF0aW9uLgo=",
+      "sha256": "69117a2d4a0a6b43dbedef8ff3f64c1be290819db9c47ec2f148c4b61ab135ab"
+    },
+    {
+      "id": "reduction/cuda-sparse.md",
+      "mtime": 1800000021,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgQ1VEQSBHUFUgc3BhcnNlIHJlZHVjdGlvbiBzZWdtZW50cwpBIENVREEgR1BVIHNwYXJzZSByZWR1Y3Rpb24gcmVsaWVzIG9uIHdhcnAgc2h1ZmZsZXMgYW5kIENVREEgYXRvbWljIG9wZXJhdGlvbnMgZm9yIHNlZ21lbnRzLiBJcnJlZ3VsYXIgaW5wdXRzIHJlc2VtYmxlIG90aGVyIGRldmljZXMsIGJ1dCB0aGVzZSBwcmltaXRpdmVzIGFyZSBiYWNrZW5kLXNwZWNpZmljLgo=",
+      "sha256": "00c43e9ef3a256df2aa147c5b8f189882febc621bf3f755780d78f7ded749e2c"
+    },
+    {
+      "id": "reduction/conditional.md",
+      "mtime": 1700000021,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgQXNzb2NpYXRpdmUgcmVkdWN0aW9uCkFzc29jaWF0aXZlIHJlZHVjdGlvbiBtYXkgYmUgcmVncm91cGVkIG9ubHkgYWZ0ZXIgZXN0YWJsaXNoaW5nIGFuIGlkZW50aXR5IGFuZCB0aGUgY29tYmluZSBsYXcgZm9yIHBhcnRpYWwgc3RhdGVzLiBGaW5pdGUtcHJlY2lzaW9uIHJvdW5kaW5nLCBlbXB0eSBzZWdtZW50cyBhbmQgdGFyZ2V0IHN5bmNocm9uaXphdGlvbiByZW1haW4gc2VwYXJhdGUgY2hlY2tzLgo=",
+      "sha256": "8aea49997b689728b6aec772c4892af8bc90e38cb019f0b4f23cde0b71beca70"
+    },
+    {
+      "id": "tensorcore/cuda.md",
+      "mtime": 1800000030,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgQ1VEQSBHUFUgdGVuc29yY29yZSBzcGFyc2UgbW1hCkNVREEgR1BVIHRlbnNvcmNvcmUgc3BhcnNlIG1tYSBjb25zdW1lcyBzdXBwb3J0ZWQgc3RydWN0dXJlZC1zcGFyc2l0eSBtZXRhZGF0YSBhbmQgdGlsZSBzaGFwZXMuIFRoaXMgc291cmNlIGlzIENVREEtb25seTsgaXQgZG9lcyBub3QgZGVzY3JpYmUgYW55IGltcGxlbWVudGF0aW9uIG9uIGEgZGlmZmVyZW50IGFjY2VsZXJhdG9yLgo=",
+      "sha256": "c9de825660872a1b9d45e1c8d0a1ca4e63605f516e4eddbda12ebcdb53384d93"
+    },
+    {
+      "id": "decode-only/tpu.md",
+      "mtime": 1800000040,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIHNvdXJjZQoKIyMgVFBVIGRlY29kZSBwYWdlZCBjYWNoZQpUUFUgZGVjb2RlIHBhZ2VkIGNhY2hlIGFkZHJlc3NlcyBvbmUgbmV3IHF1ZXJ5IGFuZCBhbiBpbmRleGVkIGtleS92YWx1ZSBjYWNoZS4gVGhlIGRlc2NyaWJlZCByb3V0aW5lIGV4cGxpY2l0bHkgZXhjbHVkZXMgcHJlZmlsbCBiZWNhdXNlIGNhY2hlIGFzc2VtYmx5IGFuZCBxdWVyeSBiYXRjaGluZyByZXF1aXJlIGEgZGlmZmVyZW50IHBhdGguCg==",
+      "sha256": "803cacfd09b8551f3812173544852b17f1957ca4a5a3d25fe49e28b296775f74"
+    },
+    {
+      "id": "encodings/unicode.md",
+      "mtime": 1700000050,
+      "bytes_b64": "77u/IyDljp/mlocNCiMjIOWtl+iKgui+ueeVjOmUmueCuQ0KVFBVIGRlY29kZSBpbXBsZW1lbnRhdGlvbiBvbmx5OyDkuK3mlocg8J+noCDkv53nlZnljp/mlofkuI4gQ1JMRuOAgg0K",
+      "sha256": "f8718f84bdb581a0010af09b614db551090c2f26d22e4963c45386b55f24646b"
+    },
+    {
+      "id": "unknown/source.md",
+      "mtime": 1700000050,
+      "bytes_b64": "IyDmnKrmoIfms6jmnLrliLYK5pyq5qCH5rOo5py65Yi25paH5pys6K+0IFRQVSBkZWNvZGXvvIzkvYbmsqHmnInlrr/kuLvmibnlh4bnmoTnm67lvZXlo7DmmI7jgIIK",
+      "sha256": "6da03a3e88c81ccd16bb91e2db1e1c457b47b858c818ba6752e7b1c63a5ceee7"
+    }
+  ],
+  "cases": [
+    {
+      "id": "cuda-only-negative",
+      "requests": [
+        {
+          "request_id": "q",
+          "query": "tensorcore mma",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": null,
+            "density": "sparse"
+          }
+        }
+      ],
+      "budget": 1,
+      "control": null,
+      "expected": {
+        "read_ids": [],
+        "target_ids": [],
+        "reference_ids": [
+          "tensorcore/cuda.md"
+        ],
+        "unknown_ids": [],
+        "attempts": 0,
+        "deferred_reasons": [
+          "target_missing"
+        ],
+        "partial": false
+      }
+    },
+    {
+      "id": "excluded-prefill-negative",
+      "requests": [
+        {
+          "request_id": "q",
+          "query": "paged cache",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": "prefill",
+            "density": null
+          }
+        }
+      ],
+      "budget": 1,
+      "control": null,
+      "expected": {
+        "read_ids": [],
+        "target_ids": [],
+        "reference_ids": [
+          "decode-only/tpu.md"
+        ],
+        "unknown_ids": [],
+        "attempts": 0,
+        "deferred_reasons": [
+          "target_missing"
+        ],
+        "partial": false
+      }
+    },
+    {
+      "id": "pipeline-b1",
+      "requests": [
+        {
+          "request_id": "q",
+          "query": "DMA overlap",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": "decode",
+            "density": null
+          }
+        }
+      ],
+      "budget": 1,
+      "control": null,
+      "expected": {
+        "read_ids": [
+          "pipeline/tpu-decode.md"
+        ],
+        "target_ids": [
+          "pipeline/tpu-decode.md"
+        ],
+        "reference_ids": [],
+        "unknown_ids": [],
+        "attempts": 1,
+        "deferred_reasons": [],
+        "partial": false
+      }
+    },
+    {
+      "id": "pipeline-b2",
+      "requests": [
+        {
+          "request_id": "q",
+          "query": "DMA overlap",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": "decode",
+            "density": null
+          }
+        }
+      ],
+      "budget": 2,
+      "control": null,
+      "expected": {
+        "read_ids": [
+          "pipeline/tpu-decode.md",
+          "pipeline/conditional.md"
+        ],
+        "target_ids": [
+          "pipeline/tpu-decode.md"
+        ],
+        "reference_ids": [],
+        "unknown_ids": [],
+        "attempts": 2,
+        "deferred_reasons": [],
+        "partial": false
+      }
+    },
+    {
+      "id": "sparse-b2",
+      "requests": [
+        {
+          "request_id": "q",
+          "query": "reduction segments",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": null,
+            "density": "sparse"
+          }
+        }
+      ],
+      "budget": 2,
+      "control": null,
+      "expected": {
+        "read_ids": [
+          "reduction/sparse.md",
+          "reduction/conditional.md"
+        ],
+        "target_ids": [
+          "reduction/sparse.md"
+        ],
+        "reference_ids": [],
+        "unknown_ids": [],
+        "attempts": 2,
+        "deferred_reasons": [],
+        "partial": false
+      }
+    },
+    {
+      "id": "cuda-symmetric",
+      "requests": [
+        {
+          "request_id": "q",
+          "query": "DMA overlap",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "cuda_gpu",
+            "phase": "decode",
+            "density": null
+          }
+        }
+      ],
+      "budget": 1,
+      "control": null,
+      "expected": {
+        "read_ids": [
+          "pipeline/cuda-decode.md"
+        ],
+        "target_ids": [
+          "pipeline/cuda-decode.md"
+        ],
+        "reference_ids": [],
+        "unknown_ids": [],
+        "attempts": 1,
+        "deferred_reasons": [],
+        "partial": false
+      }
+    },
+    {
+      "id": "prefill-symmetric",
+      "requests": [
+        {
+          "request_id": "q",
+          "query": "DMA overlap",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": "prefill",
+            "density": null
+          }
+        }
+      ],
+      "budget": 1,
+      "control": null,
+      "expected": {
+        "read_ids": [
+          "pipeline/tpu-prefill.md"
+        ],
+        "target_ids": [
+          "pipeline/tpu-prefill.md"
+        ],
+        "reference_ids": [],
+        "unknown_ids": [],
+        "attempts": 1,
+        "deferred_reasons": [],
+        "partial": false
+      }
+    },
+    {
+      "id": "dense-symmetric",
+      "requests": [
+        {
+          "request_id": "q",
+          "query": "reduction tiles",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": null,
+            "density": "dense"
+          }
+        }
+      ],
+      "budget": 1,
+      "control": null,
+      "expected": {
+        "read_ids": [
+          "reduction/dense.md"
+        ],
+        "target_ids": [
+          "reduction/dense.md"
+        ],
+        "reference_ids": [
+          "reduction/sparse.md"
+        ],
+        "unknown_ids": [],
+        "attempts": 1,
+        "deferred_reasons": [],
+        "partial": false
+      }
+    },
+    {
+      "id": "softmax-prefill",
+      "requests": [
+        {
+          "request_id": "q",
+          "query": "online softmax",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": "prefill",
+            "density": null
+          }
+        }
+      ],
+      "budget": 1,
+      "control": null,
+      "expected": {
+        "read_ids": [
+          "attention/prefill.md"
+        ],
+        "target_ids": [
+          "attention/prefill.md"
+        ],
+        "reference_ids": [],
+        "unknown_ids": [],
+        "attempts": 1,
+        "deferred_reasons": [],
+        "partial": false
+      }
+    },
+    {
+      "id": "softmax-decode",
+      "requests": [
+        {
+          "request_id": "q",
+          "query": "online softmax",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": "decode",
+            "density": null
+          }
+        }
+      ],
+      "budget": 1,
+      "control": null,
+      "expected": {
+        "read_ids": [
+          "attention/decode.md"
+        ],
+        "target_ids": [
+          "attention/decode.md"
+        ],
+        "reference_ids": [],
+        "unknown_ids": [],
+        "attempts": 1,
+        "deferred_reasons": [],
+        "partial": false
+      }
+    },
+    {
+      "id": "bom-crlf-unicode",
+      "requests": [
+        {
+          "request_id": "q",
+          "query": "字节边界锚点",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": "decode",
+            "density": null
+          }
+        }
+      ],
+      "budget": 1,
+      "control": null,
+      "expected": {
+        "read_ids": [
+          "encodings/unicode.md"
+        ],
+        "target_ids": [
+          "encodings/unicode.md"
+        ],
+        "reference_ids": [],
+        "unknown_ids": [],
+        "attempts": 1,
+        "deferred_reasons": [],
+        "partial": false
+      }
+    },
+    {
+      "id": "unannotated-prose",
+      "requests": [
+        {
+          "request_id": "q",
+          "query": "未标注机制",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": "decode",
+            "density": null
+          }
+        }
+      ],
+      "budget": 1,
+      "control": null,
+      "expected": {
+        "read_ids": [],
+        "target_ids": [],
+        "reference_ids": [],
+        "unknown_ids": [
+          "unknown/source.md"
+        ],
+        "attempts": 0,
+        "deferred_reasons": [
+          "target_missing"
+        ],
+        "partial": false
+      }
+    },
+    {
+      "id": "two-targets-b2",
+      "requests": [
+        {
+          "request_id": "a",
+          "query": "DMA overlap",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": "decode",
+            "density": null
+          }
+        },
+        {
+          "request_id": "b",
+          "query": "DMA overlap",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "cuda_gpu",
+            "phase": "decode",
+            "density": null
+          }
+        }
+      ],
+      "budget": 2,
+      "control": null,
+      "expected": {
+        "read_ids": [
+          "pipeline/cuda-decode.md",
+          "pipeline/tpu-decode.md"
+        ],
+        "target_ids": [
+          "pipeline/cuda-decode.md",
+          "pipeline/tpu-decode.md"
+        ],
+        "reference_ids": [],
+        "unknown_ids": [],
+        "attempts": 2,
+        "deferred_reasons": [],
+        "partial": false
+      }
+    },
+    {
+      "id": "two-targets-shortage",
+      "requests": [
+        {
+          "request_id": "a",
+          "query": "DMA overlap",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": "decode",
+            "density": null
+          }
+        },
+        {
+          "request_id": "b",
+          "query": "DMA overlap",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "cuda_gpu",
+            "phase": "decode",
+            "density": null
+          }
+        }
+      ],
+      "budget": 1,
+      "control": null,
+      "expected": {
+        "read_ids": [
+          "pipeline/cuda-decode.md"
+        ],
+        "target_ids": [
+          "pipeline/cuda-decode.md",
+          "pipeline/tpu-decode.md"
+        ],
+        "reference_ids": [],
+        "unknown_ids": [],
+        "attempts": 1,
+        "deferred_reasons": [
+          "budget_limit"
+        ],
+        "partial": false
+      }
+    },
+    {
+      "id": "shared-target-condition",
+      "requests": [
+        {
+          "request_id": "a",
+          "query": "DMA overlap",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": "decode",
+            "density": null
+          }
+        },
+        {
+          "request_id": "b",
+          "query": "DMA overlap",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": "decode",
+            "density": null
+          }
+        }
+      ],
+      "budget": 2,
+      "control": null,
+      "expected": {
+        "read_ids": [
+          "pipeline/tpu-decode.md",
+          "pipeline/conditional.md"
+        ],
+        "target_ids": [
+          "pipeline/tpu-decode.md"
+        ],
+        "reference_ids": [],
+        "unknown_ids": [],
+        "attempts": 2,
+        "deferred_reasons": [],
+        "partial": false
+      }
+    },
+    {
+      "id": "no-catalog",
+      "requests": [
+        {
+          "request_id": "q",
+          "query": "DMA overlap",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": "decode",
+            "density": null
+          }
+        }
+      ],
+      "budget": 2,
+      "control": "empty_catalog",
+      "expected": {
+        "read_ids": [],
+        "target_ids": [],
+        "reference_ids": [],
+        "unknown_ids": [
+          "pipeline/tpu-decode.md"
+        ],
+        "attempts": 0,
+        "deferred_reasons": [
+          "target_missing"
+        ],
+        "partial": false
+      }
+    },
+    {
+      "id": "stale-catalog",
+      "requests": [
+        {
+          "request_id": "q",
+          "query": "DMA overlap",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": "decode",
+            "density": null
+          }
+        }
+      ],
+      "budget": 2,
+      "control": "stale_target",
+      "expected": {
+        "read_ids": [],
+        "target_ids": [],
+        "reference_ids": [],
+        "unknown_ids": [
+          "pipeline/tpu-decode.md"
+        ],
+        "attempts": 0,
+        "deferred_reasons": [
+          "target_missing"
+        ],
+        "partial": false
+      }
+    },
+    {
+      "id": "forged-quote",
+      "requests": [
+        {
+          "request_id": "q",
+          "query": "DMA overlap",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": "decode",
+            "density": null
+          }
+        }
+      ],
+      "budget": 2,
+      "control": "forged_quote",
+      "expected": {
+        "read_ids": [
+          "pipeline/conditional.md"
+        ],
+        "target_ids": [
+          "pipeline/tpu-decode.md"
+        ],
+        "reference_ids": [],
+        "unknown_ids": [],
+        "attempts": 2,
+        "deferred_reasons": [
+          "invalid_declaration_evidence"
+        ],
+        "partial": true
+      }
+    },
+    {
+      "id": "missing-link",
+      "requests": [
+        {
+          "request_id": "q",
+          "query": "DMA overlap",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": "decode",
+            "density": null
+          }
+        }
+      ],
+      "budget": 2,
+      "control": "missing_link",
+      "expected": {
+        "read_ids": [
+          "pipeline/tpu-decode.md"
+        ],
+        "target_ids": [
+          "pipeline/tpu-decode.md"
+        ],
+        "reference_ids": [],
+        "unknown_ids": [],
+        "attempts": 1,
+        "deferred_reasons": [
+          "condition_missing"
+        ],
+        "partial": false
+      }
+    },
+    {
+      "id": "target-removed-before-fetch",
+      "requests": [
+        {
+          "request_id": "q",
+          "query": "DMA overlap",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": "decode",
+            "density": null
+          }
+        }
+      ],
+      "budget": 2,
+      "control": "remove_target",
+      "expected": {
+        "read_ids": [
+          "pipeline/conditional.md"
+        ],
+        "target_ids": [
+          "pipeline/tpu-decode.md"
+        ],
+        "reference_ids": [],
+        "unknown_ids": [],
+        "attempts": 2,
+        "deferred_reasons": [
+          "read_failed"
+        ],
+        "partial": true
+      }
+    },
+    {
+      "id": "condition-removed-before-fetch",
+      "requests": [
+        {
+          "request_id": "q",
+          "query": "DMA overlap",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": "decode",
+            "density": null
+          }
+        }
+      ],
+      "budget": 2,
+      "control": "remove_condition",
+      "expected": {
+        "read_ids": [
+          "pipeline/tpu-decode.md"
+        ],
+        "target_ids": [
+          "pipeline/tpu-decode.md"
+        ],
+        "reference_ids": [],
+        "unknown_ids": [],
+        "attempts": 2,
+        "deferred_reasons": [
+          "read_failed"
+        ],
+        "partial": true
+      }
+    },
+    {
+      "id": "source-changed-before-fetch",
+      "requests": [
+        {
+          "request_id": "q",
+          "query": "DMA overlap",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": "decode",
+            "density": null
+          }
+        }
+      ],
+      "budget": 2,
+      "control": "change_target",
+      "expected": {
+        "read_ids": [
+          "pipeline/conditional.md"
+        ],
+        "target_ids": [
+          "pipeline/tpu-decode.md"
+        ],
+        "reference_ids": [],
+        "unknown_ids": [],
+        "attempts": 2,
+        "deferred_reasons": [
+          "revision_conflict"
+        ],
+        "partial": true
+      }
+    },
+    {
+      "id": "condition-oversize-before-fetch",
+      "requests": [
+        {
+          "request_id": "q",
+          "query": "DMA overlap",
+          "purpose": "targeted",
+          "target": {
+            "hardware": "tpu",
+            "phase": "decode",
+            "density": null
+          }
+        }
+      ],
+      "budget": 2,
+      "control": "oversize_condition",
+      "expected": {
+        "read_ids": [
+          "pipeline/tpu-decode.md"
+        ],
+        "target_ids": [
+          "pipeline/tpu-decode.md"
+        ],
+        "reference_ids": [],
+        "unknown_ids": [],
+        "attempts": 2,
+        "deferred_reasons": [
+          "read_failed"
+        ],
+        "partial": true
+      }
+    }
+  ],
+  "mechanism_required_reads": {
+    "cuda-only-negative": [
+      "tensorcore/cuda.md"
+    ],
+    "excluded-prefill-negative": [
+      "decode-only/tpu.md"
+    ],
+    "unannotated-prose": [
+      "unknown/source.md"
+    ]
+  },
+  "host_link_rationale": {
+    "pipeline/tpu-decode.md": "Parent requires DMA completion/ownership; linked source explains independent buffers and completion.",
+    "reduction/sparse.md": "Parent requires empty-segment identities; linked source explains identity/combine assumptions and empty segments."
+  },
+  "manifest_sha256": "a8834fcb2519d43d46288b43cf65ea300b6febba74570088aa412582427fc1e3"
+}

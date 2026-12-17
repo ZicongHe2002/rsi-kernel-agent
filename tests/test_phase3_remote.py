@@ -45,6 +45,15 @@ class RemoteTests(unittest.TestCase):
         self.assertIn('lookup', code)
         self.assertIn('fixed-nonce', code)
 
+    def test_stage_and_candidate_upload_without_skill_records(self):
+        stage = {'job': {'task_id': 'task', 'round_id': 'round:1'}}
+        for submit, request in [(self.remote.submit, stage),
+                                (self.remote.submit_candidate, {'requests': [stage]})]:
+            with self.subTest(submit=submit.__name__):
+                self.bridge.calls.clear()
+                submit(request, {})
+                self.assertEqual([call[0] for call in self.bridge.calls], ['execute', 'put', 'execute'])
+
     def test_candidate_transport_submits_payload_once_and_controls_by_original_identity(self):
         import ast
         commands, uploads = [], []

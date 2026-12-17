@@ -1,49 +1,75 @@
 # RSI Kernel Agent
 
-An experimental workflow for iterative TPU kernel optimization, combining an experiment store, Knowledge/Memory, Profiler/Analyzer, and a deterministic execution Controller. The current hardware validation scope is **MLA Decode contiguous BF16 on Colab TPU v6e**.
+An experimental workflow for iterative kernel optimization. It combines an experiment Store, Knowledge/Memory, Profiler/Analyzer, and a deterministic execution Controller. The original Colab validation covered **MLA Decode contiguous BF16 on TPU v6e**. The separate [Method1 guide](docs/tpu-method1.md) describes how to package and submit a frozen TPU round.
 
-## Current status
+## Start here
 
-The **2026-11-20 six-step implementation** now includes shared frozen route progress, complete metric histories with on-demand candidate evidence, same-source CPU candidate checks, Runtime-binding delta review, and a continuous single-Run TPU worker with per-stage receipts. Local full regression passed for the frozen implementation: root **666 tests (663 passed, 3 platform skips)** and auxiliary **383/383 passed**, both exit 0 with 361 source/test/helper identities unchanged. New experiment-entry helpers are undergoing separate integration checks; three hardware optimization rounds have not completed. The new CPU checker has independently rerun the saved A/B/D drafts on all three frozen cases (9/9 passed). Hardware use is restricted to one TPU v6e through the existing `Desktop/colab/google-colab-cli` installation; source upload is blocked until the corporate file-security checker is available and returns `allow`. See the [current implementation and validation record](docs/phase3/next-stage-completion-2026-11-16.md#2026-11-20-六步闭环实现与验证).
+- [Kernel experiment guidance](AGENTS.md). Codex uses whichever planning, research and numerical verification skills are available each round. Submissions require no skill files or reviews.
+- [Current status and validation boundaries](docs/status.md): the current implementation, local checks, historical results, and missing local data.
+- [Development and verification](docs/development.md): installation, dependency boundaries, and one local test entrypoint.
+- [System and repository overview](docs/repository-overview-2026-12-07.md): responsibilities, directory map, and engineering gaps.
+- [Detailed architecture](docs/rsi-kernel-agent-current-architecture-2026-11-23.md): the six-step workflow, identities, scheduling, and recovery.
+- [Documentation index](docs/README.md): implementation guides and historical reports.
 
-Start with the [documentation index](docs/README.md) for current reports, implementation guides, and historical checkpoints. The [next-stage continuation record](docs/phase3/next-stage-completion-2026-11-16.md) separates software delivery and Runtime admission from optimization acceptance. Runtime 13 completed all four prerequisite gates on November 17; the saved November 18 liveness observation records its assignment absent. New A/B/D optimization feedback and D's five effective rounds remain incomplete.
+## Status in brief
 
-The local workflow now supports [offline preparation before allocation](docs/superpowers/plans/2026-11-17-runtime10-execution-handoff.md#offline-preparation-before-allocation). Research, candidate drafts and local checks stay non-executable; a new measured Context and explicit route-by-route review are required before publication and the existing serial queue. This does not allocate hardware or grant execution budget. Fresh November 18 verification is complete: root **553 tests (550 passed, 3 platform skips)**, auxiliary **383/383 passed**, and focused preparation/helper checks **62/62 passed**, all exit 0. The 272-file frozen source/helper inventory is unchanged; see the [software verification record](docs/phase3/next-stage-completion-2026-11-16.md#2026-11-18-准入终态核对与离线准备软件增量). These are local software checks, not new candidate numerical or TPU results.
+The code includes frozen route progress and metric history, on-demand evidence, same-source CPU checks, Runtime-binding delta review, and continuous candidate execution with per-stage receipts. The host still drives research and subsequent rounds; the Controller schedules existing jobs rather than autonomously inventing experiments.
 
-As of **2026-11-16 Asia/Shanghai**, **P3.5 System Workflow: PASS_WITH_LIMITATIONS** within the declared MLA Decode contiguous BF16 scope. Both real optimization rounds and the independent single-tile diagnostic are complete and audited. **Stable End-to-End Improvement: NOT_CONFIRMED**.
+The **2026-11-16 P3.5** hardware conclusion remains **System Workflow: PASS_WITH_LIMITATIONS** and **Stable End-to-End Improvement: NOT_CONFIRMED**. See [status](docs/status.md) and the [final acceptance report](docs/phase3/phase3-final-acceptance-report.md) for the scope of those results. Later campaign scripts need separately provisioned inputs, external repositories and device access.
 
-- Round 1 completed four Plans and five real candidates, with correctness, benchmark, profile, and Store integration.
-- Four independent C–T–T–C confirmation Runs completed. Program medians improved by about 6.50% and 5.92% in the two comparisons. Host latency drift leaves the joint result inconclusive; stable end-to-end improvement is not confirmed.
-- Round 2 completed four Plans and four real candidates on Runtime 7. The Analyzer read prior history; all four passed the frozen correctness checks and wrote results back through the original Evaluator and Store. `length-row` and `b1-fused-prepare` were faster in one Run each; stable end-to-end improvement remains unconfirmed.
-- Two independent single-tile diagnostic Runs completed in their own Context. They cover the original single-tile source's declared zero-length cases, not the new B1 fusion branch's wider boundary behavior.
-- The offline audit verified 28 Runs, recomputed 76 correctness cases, independently decoded 22 XPlanes, and reconstructed Snapshot 26 and current Memory projections. Post-execution input-cache state was not retained for independent rechecking. The historical Runtime 4 correctness outcome remains unknown and archived as incomplete.
-- Snapshot 26 has 1,505 records / high-watermark 1,530. Journal revision 247 records 17 of 18 executions used, with 1 execution / 1,800 declared seconds remaining. Runtime admission has separate prerequisite accounting. This acceptance audit makes no new hardware requests or experiment Store writes.
+## Local setup
 
-See the [final acceptance report](docs/phase3/phase3-final-acceptance-report.md), [Runtime 7 progress report](docs/phase3/phase3-p35-progress-report-2026-11-14.md), and [ABBA results](docs/phase3/phase3-p35-abba-results.md). Earlier dated checkpoints remain in the [implementation report](knowledge-site/manifests/phase3-2026-11-12/implementation-report.md).
+Python **3.12+** for the core package and unified local checks. The core package has no third-party runtime dependencies. Install `requirements-dev.txt` for local tests, including the pinned MCP SDK.
 
-## Repository layout
+From the repository root in PowerShell, using `uv` and an available Python 3.12:
 
-- `src/rsi_kernel_agent/`: contracts, experiment store, Knowledge/Memory, analysis, and execution workflow.
-- `tests/`: local CPU and synthetic regression tests.
-- `docs/`: design, execution contracts, recovery guides, and validation reports.
-- `.artifacts/p35-final-acceptance-2026-11-16/`: selected final audit reports, compact results, test logs, and verification scripts; see the [evidence guide](.artifacts/p35-final-acceptance-2026-11-16/README.md).
-- `knowledge-site/`: local Markdown knowledge application and project validation manifests.
-- `rsi-codex-knowledge-site-bootstrap/`: reusable setup prompts and templates.
-- `.artifacts/phase3-2026-11-12/`: selected versioned host helpers, fixture tests, candidate sources/diffs, and compact evidence summaries. Other execution state in this directory remains local.
+```powershell
+uv venv --python 3.12 .venv
+```
+
+```powershell
+uv pip install --python .venv/Scripts/python.exe -e . -r requirements-dev.txt
+```
+
+```powershell
+.\.venv\Scripts\rsi-workflow.exe --help
+```
+
+For a standard `venv`/pip setup, other dependency groups, and the separate knowledge application, read the [development guide](docs/development.md). Installing this package does not configure JAX, an Oracle, a TPU, or Colab credentials.
 
 ## Local verification
 
-From the repository root, with the project's existing Python dependencies available:
+Quick, dependency-free subset using the chosen Python interpreter:
 
-```text
-python -B -m unittest discover -s tests -v
-python -B -m unittest discover -s .artifacts/phase3-2026-11-12 -v
+```powershell
+.\.venv\Scripts\python.exe -B tools/verify.py smoke
 ```
 
-Fresh post-fix regressions passed on 2026-11-16: root **343 tests, 340 passed, 3 skipped, 568.923 seconds**; auxiliary **383 executed entries / 376 distinct test IDs, all entries passed, 2501.671 seconds**. Both exited 0 with no failures/errors. The first auxiliary failure, minimal repairs to six test-fixture files, and targeted red/green evidence are retained in the acceptance report. Production code and test assertions were unchanged. Local tests do not establish TPU correctness or performance. Setup for the knowledge application is documented in [knowledge-site/README.md](knowledge-site/README.md).
+Full local core, website/MCP, and historical auxiliary suites:
+
+```powershell
+.\.venv\Scripts\python.exe -B tools/verify.py all
+```
+
+The script also accepts `core`, `site`, and `auxiliary`. It preserves unittest diagnostics and skip reasons, fails when required dependencies or suites are missing, and runs all selected suites even if one fails. Tests use temporary files and local fixture services; they do not establish real TPU correctness or performance. Current results live in [status](docs/status.md), not as undated badges.
+
+## Repository layout
+
+| Path | Responsibility |
+|---|---|
+| `src/rsi_kernel_agent/` | Reusable contracts, Store, Memory/Knowledge, analysis and workflow |
+| `tests/` | Core CPU/synthetic regression tests |
+| `tools/` | Local verification, retrieval evaluation, TPU packaging, recovery and campaign analysis |
+| `knowledge-site/` | Independent Markdown application, its tests and historical manifests |
+| `docs/` | Current guides, architecture and dated historical reports |
+| `.artifacts/phase3-2026-11-12/` | Selected tracked host helpers, auxiliary tests, candidate sources and compact evidence |
+| `.artifacts/p35-final-acceptance-2026-11-16/` | Selected audit evidence; see the [evidence guide](.artifacts/p35-final-acceptance-2026-11-16/README.md) |
+| `rsi-codex-knowledge-site-bootstrap/` | Reusable initialization prompts and templates |
+
+`.artifacts/` is ignored by default; existing tracked evidence stays in place. Put new reusable maintenance tools in `tools/`, not among disposable outputs. This cleanup does not migrate historical files or change their identities.
 
 ## Evidence and execution boundaries
 
-Large content-addressed artifacts, raw NPZ/XPlane files, the live SQLite Store, downloaded dependencies, credentials, access state, and personal knowledge notes are not part of this source upload. Reports retain local evidence references; some resolve only in the original workspace. Selected host scripts also depend on the preserved local Store and the original Colab CLI installation, and are not standalone hardware benchmarks.
+The live experiment SQLite Store, large content-addressed artifacts, raw NPZ/XPlane, downloaded dependencies, credentials, access state, and personal knowledge notes are **not included**. Some historical references resolve only in the original workspace. Selected host scripts need the preserved Store and original Colab CLI installation; they are not standalone hardware benchmarks.
 
-Use the [recovery guide](docs/phase3/phase3-worker-recovery.md) and current acceptance evidence before any separately authorized continuation. Completed operations must be collected by their original identity, and results from different Runtime Contexts must not be merged into one performance comparison. The old Runtime 4 recovery plan is a historical checkpoint, not the current execution starting point.
+Real continuation requires separate authorization and current environment checks. Existing constraints include the designated Colab CLI, one TPU v6e, and an available corporate file-security checker returning `allow` before source upload. The [recovery guide](docs/phase3/phase3-worker-recovery.md) governs original-operation recovery; do not silently resubmit unknown work or merge performance comparisons across Runtime Contexts.

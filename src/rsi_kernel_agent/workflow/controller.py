@@ -42,6 +42,26 @@ class Controller:
             elif limits is not None:
                 require(state['limits']==validate_limits(limits), 'Existing workflow limits are immutable')
 
+    def propose_tpu_trials(self, context_id, rows):
+        """Return a measured control, a challenger and an unreviewed tile change."""
+        from .tpu_proposals import from_history
+        return from_history(self, context_id, rows)
+
+    async def research_tpu(self, knowledge, rows, workload_id, audit_path, fixture_path, *, external=None, compositions=False):
+        """Select and seal non-executable research on the latest exact workload."""
+        from .tpu_research import research_tpu
+        return await research_tpu(self, knowledge, rows, workload_id, audit_path, fixture_path, external=external,
+                                  compositions=compositions)
+
+    def prepare_structural_batch(self, report, parent, rounds, sources, rationale):
+        from .tpu_batch import admit
+        return admit(self, report, parent, rounds, sources, rationale)
+
+    def prepare_tpu_batch(self, key, draft_id, review_ref, inputs):
+        """Prepare offline Method1 candidates without dispatching a backend."""
+        from .tpu_offline import prepare
+        return prepare(self, key, draft_id, review_ref, inputs)
+
     def status(self):
         state=self.journal.load()
         state['remaining_budget']=remaining_budget(state)

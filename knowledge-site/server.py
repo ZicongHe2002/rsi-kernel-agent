@@ -22,6 +22,7 @@ from auth import AuthError, AuthStore, can_read, can_edit, can_create
 from navigation import visible_navigation
 from local_access import auth_state_dir, get_service_token
 from task_rollover import carry_content
+from search_policy import rank_notes
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -126,7 +127,6 @@ class NoteStore:
 
     def listing(self, query=""):
         notes, categories = [], {DEFAULT_CATEGORY}
-        query = query.casefold().strip()
         with self.lock:
             for parent, dirs, files in os.walk(self.root, followlinks=False):
                 valid_dirs = []
@@ -147,12 +147,11 @@ class NoteStore:
                         note = self.read(note_id)
                     except (ApiError, OSError):
                         continue
-                    if query and query not in (note["title"] + "\n" + note["category"] + "\n" + note["content"]).casefold():
-                        continue
-                    preview = re.sub(r"\A#{1,6} [^\n]*\n+", "", note.pop("content"), count=1)
-                    note["excerpt"] = re.sub(r"\s+", " ", preview).strip()[:180]
                     notes.append(note)
-        notes.sort(key=lambda n: (n["updated"], n["id"]), reverse=True)
+        notes = rank_notes(notes, query)
+        for note in notes:
+            preview = re.sub(r"\A#{1,6} [^\n]*\n+", "", note.pop("content"), count=1)
+            note["excerpt"] = re.sub(r"\s+", " ", preview).strip()[:180]
         return {"notes": notes, "categories": sorted(categories, key=str.casefold)}
 
     def save(self, payload, create=False):

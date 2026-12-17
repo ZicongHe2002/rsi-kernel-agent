@@ -1,7 +1,7 @@
 # 知序 · 本地 Markdown 知识库
 
 <!-- phase3-current-status -->
-> CURRENT｜2026-11-16。P3.5 在 MLA Decode contiguous BF16 声明范围内完成系统闭环验收：**PASS_WITH_LIMITATIONS**；稳定端到端性能 **NOT_CONFIRMED**。两轮真实多方案实验、ABBA、独立 single-tile 诊断及原始证据/Memory 审计均完成。修复后根回归 340 通过、3 跳过；辅助 383 次执行全部通过（376 个不同测试 ID），均 exit 0。见[最终验收报告](../docs/phase3/phase3-final-acceptance-report.md)及[文档总索引](../docs/README.md)。
+> 项目状态入口｜[当前状态与验证边界](../docs/status.md)。历史 P3.5 系统闭环为 **PASS_WITH_LIMITATIONS**，稳定端到端性能为 **NOT_CONFIRMED**；这些硬件结论不随网站或软件测试通过而改变。安装与统一测试见[开发指南](../docs/development.md)，历史证据见[最终验收报告](../docs/phase3/phase3-final-acceptance-report.md)。
 <!-- /phase3-current-status -->
 
 支持 Markdown 阅读、编辑与预览，按知识点分级分类，搜索标题和正文，导入与导出 `.md`。文档保存在本机；账号与权限使用 Python 自带的 SQLite，无需额外安装数据库或 Node.js。
@@ -76,7 +76,7 @@ content/
   .trash/                               # owner 回收站
 ```
 
-主入口是[RSI Kernel Agent：整体流程与模块分工](content/学习方法/rsi-kernel-agent.md)，再按五个组件进入详细专题；[辅助目录](content/学习方法/rsi-document-index.md)收在参考资料中，仓库层审计、来源清单和权限说明见[工程索引](index.md)。最初四篇使用示例目前位于回收站，不是当前设计资料。
+上述 `content/` 是原工作区的个人笔记结构，不随源码发布；新 checkout 不会带有这些文档。已有知识库中的主入口为 `学习方法/rsi-kernel-agent.md`，辅助目录为 `学习方法/rsi-document-index.md`。只阅读源码时，请使用随仓库提供的[系统整体梳理](../docs/repository-overview-2026-12-07.md)、[详细架构](../docs/rsi-kernel-agent-current-architecture-2026-11-23.md)和[文档索引](../docs/README.md)；历史来源清单和权限说明见[工程索引](index.md)。
 
 - 在有分类编辑权限时，点击「新建文档」后填写标题、分类和 Markdown 正文，再保存。
 - 分类支持 `机器学习/TPU` 这样的多级名称；owner 编辑文档的分类即可移动文档。
@@ -137,7 +137,7 @@ owner 打开网站时会按北京时间（Asia/Shanghai）准备本周清单，�
 python -B -m unittest discover -v
 ```
 
-从 `knowledge-site/` 运行完整单元/HTTP 测试发现命令；测试会创建临时文件和本地 HTTP 服务，不是只读操作。浏览器 QA 另见 `qa/`。2026-11-11 本次只验证文档、语法、链接、哈希及公式自洽性，没有执行这些测试，也没有 TPU 验证。
+从 `knowledge-site/` 运行上述完整 discovery 时需要安装 `requirements-mcp.txt`；也可在仓库根目录按[开发指南](../docs/development.md)安装后运行统一入口 `tools/verify.py site`。测试会创建临时文件和本地 HTTP 服务，不是只读操作，也不替代浏览器交互验收。历史 2026-11-11 的文档核验范围与当时测试记录保留于 manifests，最新本地结果见[状态页](../docs/status.md)。
 
 ## 让网页版 ChatGPT 读写知识库
 
@@ -145,7 +145,9 @@ python -B -m unittest discover -v
 
 ## RSI 文档与工程边界
 
-网站已实现 Markdown 与 MCP 读写；RSI Phase 2A 的共享契约、独立实验存储与版本化快照已通过本地验收，见[实现报告](manifests/phase2a-2026-11-11/implementation-report.md)。Phase 2B 已实现 Knowledge 方法/来源与 Memory 两阶段检索，见[2B实现报告](manifests/phase2b-2026-11-11/implementation-report.md)。Phase 2C 已实现离线 Profiler/Analyzer、会话模型工具循环与多策略Plan，见[接口指南](../docs/phase2c-profiler-analyzer.md)及[实现报告](manifests/phase2c-2026-11-11/implementation-report.md)。Phase 2D+ 已实现确定性Controller、逐Plan Intake、预算/队列、固定Evaluator、有限修复和持久回执恢复，并运行原MCP/Memory/Profiler/Analyzer串联的两轮synthetic Demo；当前已通过本地验收，等待用户审查，见[2D+接口指南](../docs/phase2d-workflow-controller.md)和[实现报告](manifests/phase2d-2026-11-11/implementation-report.md)。Workflow沿用原schema v1、Store与Memory，模型推理仍使用当前对话会话；synthetic结果不证明真实Kernel优化，Phase 3真实硬件验证未开始。真实 MLA 源码与现有 Colab CLI 已做只读审计，后续执行范围与限制见[工程索引](index.md)。权限政策见[ACCESS_POLICY](access/ACCESS_POLICY.md)，连接边界见[connections](connections/README.md)。
+网站与 RSI 实验核心是两个子系统：网站提供 Markdown 与 MCP 读写，核心使用版本化契约、Store、Memory 和确定性 Workflow。当前状态以[统一状态页](../docs/status.md)为准；各阶段实现报告保留在[文档索引](../docs/README.md)中。Phase 2 报告里的“Phase 3 尚未开始”仅代表当时阶段，后续 P3.5 已有带限制的真实闭环验收，但稳定端到端性能仍未确认。
+
+Workflow 沿用原 schema v1、Store 与 Memory，模型推理由宿主/当前对话推进；synthetic 测试不证明真实 Kernel 优化。权限政策见[ACCESS_POLICY](access/ACCESS_POLICY.md)，连接边界见[connections](connections/README.md)。
 
 ## 文档目录层级
 

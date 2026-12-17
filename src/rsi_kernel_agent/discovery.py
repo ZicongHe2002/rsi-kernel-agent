@@ -1,6 +1,8 @@
 """Bounded host-assisted discovery and a separate, auditable mechanism review."""
+from collections import defaultdict
 from dataclasses import asdict, replace
 from datetime import datetime, timezone
+from fractions import Fraction
 from hashlib import sha256
 import ipaddress
 import json
@@ -51,6 +53,56 @@ def _coverage(content, supplied=None):
             'read_chars': read, 'complete': complete and total == read == len(content)}
 
 
+def _source_key(channel, item):
+    return channel, item['id'] if channel == 'knowledge' else item['url']
+
+
+def _select_candidates(queues: dict, max_reads: int) -> list[tuple[str, dict]]:
+    """RRF within query/channel queues, then one opportunity per query per round."""
+    scores = defaultdict(Fraction)
+    ordered = {}
+    for (query, channel), rows in queues.items():
+        seen = set()
+        entries = []
+        for rank, item in rows:
+            key = _source_key(channel, item)
+            if key not in seen:
+                scores[key] += Fraction(1, 60 + rank)
+                entries.append((rank, key, item))
+                seen.add(key)
+        ordered[query, channel] = entries
+    for entries in ordered.values():
+        entries.sort(key=lambda entry: (-scores[entry[1]], entry[0], entry[1]))
+    queries = sorted({query for query, _ in queues})
+    preferred = {query: 'knowledge' for query in queries}
+    selected, used = [], set()
+
+    def next_item(query):
+        channels = (preferred[query], 'external' if preferred[query] == 'knowledge' else 'knowledge')
+        for channel in channels:
+            for _, key, item in ordered.get((query, channel), ()):
+                if key not in used:
+                    return channel, key, item
+        return None
+
+    while len(selected) < max_reads:
+        heads = [(query, head) for query in queries if (head := next_item(query)) is not None]
+        if not heads:
+            break
+        heads.sort(key=lambda entry: (-scores[entry[1][1]], entry[0]))
+        for query, _ in heads:
+            head = next_item(query)  # Other queries may just have selected this source.
+            if head is None:
+                continue
+            channel, key, item = head
+            selected.append((channel, item))
+            used.add(key)
+            preferred[query] = 'external' if channel == 'knowledge' else 'knowledge'
+            if len(selected) == max_reads:
+                break
+    return selected
+
+
 async def search_sources(knowledge, queries, *, mode='exploratory', external=None, max_reads=8):
     _require(mode in ('directed', 'exploratory'), 'Invalid search mode')
     _require(type(queries) in (list, tuple) and 1 <= len(queries) <= _MAX_QUERIES and
@@ -59,6 +111,12 @@ async def search_sources(knowledge, queries, *, mode='exploratory', external=Non
     _require(external is None or callable(external), 'External tools must be supplied by the trusted host')
     log, unknowns, deferred, documents = [], [], [], []
     found = {'knowledge': {}, 'external': {}}
+    queues, revisions, conflicts = {}, {}, set()
+    query_text = {}
+    for query in queries:
+        key = ' '.join(query.casefold().split())
+        query_text[key] = min(query, query_text.get(key, query))
+    candidate_limit = min(128, max(32, 4 * max_reads))
     availability = {'knowledge': 'available' if knowledge is not None else 'unavailable',
                     'external': 'available' if external is not None else 'unavailable'}
 
@@ -104,12 +162,17 @@ async def search_sources(knowledge, queries, *, mode='exploratory', external=Non
         unknowns.append('External search/read tools are unavailable; local retrieval is not open-web discovery.')
     if local is None:
         unknowns.append('Knowledge search transport is unavailable.')
-    for query in dict.fromkeys(queries):
+    for query_key, query in sorted(query_text.items()):
         if local is not None:
             try:
-                result = await local.search(query, max_results=max_reads)
+                result = await local.search(query, max_results=candidate_limit)
+                queues[query_key, 'knowledge'] = list(enumerate(result['results'], 1))
                 for row in result['results']:
+                    if revisions.setdefault(row['id'], row['revision']) != row['revision']:
+                        conflicts.add(row['id'])
                     found['knowledge'].setdefault(row['id'], row)
+                if not result['results']:
+                    unknowns.append('Knowledge query returned no matches: ' + query)
                 if not result['complete']:
                     deferred.append({'channel': 'knowledge', 'query': query, 'reason': 'Search result limit',
                                      'total': result['total'], 'returned': len(result['results'])})
@@ -126,26 +189,49 @@ async def search_sources(knowledge, queries, *, mode='exploratory', external=Non
                 unknowns.append('External search returned no result array.')
                 availability['external'] = 'partial'
                 continue
-            for row in result['results'][:max_reads]:
+            rows, seen_urls = [], set()
+            for rank, row in enumerate(result['results'][:max_reads], 1):
                 try:
                     _require(type(row) is dict and _text(row.get('title')), 'Invalid external source metadata')
                     url = _public_url(row.get('url'))
                     found['external'].setdefault(url, row)
+                    if url not in seen_urls:
+                        rows.append((rank, row))
+                        seen_urls.add(url)
                 except (KnowledgeError, ValueError) as error:
                     unknowns.append(str(error))
+            queues[query_key, 'external'] = rows
+            if not result['results']:
+                unknowns.append('External query returned no matches: ' + query)
             if len(result['results']) > max_reads:
                 deferred.append({'channel': 'external', 'query': query, 'reason': 'Search result limit',
                                  'total': len(result['results']), 'returned': max_reads})
-    pending = []
-    local_rows, external_rows = list(found['knowledge'].values()), list(found['external'].values())
-    for index in range(max(len(local_rows), len(external_rows))):
-        if index < len(local_rows):
-            pending.append(('knowledge', local_rows[index]))
-        if index < len(external_rows):
-            pending.append(('external', external_rows[index]))
-    for channel, item in pending[max_reads:]:
-        deferred.append({'channel': channel, 'id': item.get('id', item.get('url')), 'reason': 'Source read limit'})
-    for channel, item in pending[:max_reads]:
+    searches = [e for e in log if e['channel'] == 'external' and e['operation'] == 'search']
+    if searches and any(e['status'] == 'available' for e in searches) and any(
+            e['status'] != 'available' or e.get('response', {}).get('partial') for e in searches):
+        availability['external'] = 'partial'
+    for note_id in sorted(conflicts):
+        found['knowledge'].pop(note_id, None)
+        availability['knowledge'] = 'partial'
+        unknowns.append('Conflicting search revisions for document: ' + note_id)
+        deferred.append({'channel': 'knowledge', 'id': note_id, 'reason': 'Conflicting search revisions'})
+    for (query, channel), rows in queues.items():
+        if channel == 'knowledge':
+            queues[query, channel] = [(rank, item) for rank, item in rows if item['id'] not in conflicts]
+    pending = _select_candidates(queues, max_reads)
+    selected = {_source_key(channel, item) for channel, item in pending}
+    for channel, rows in found.items():
+        for item in rows.values():
+            if _source_key(channel, item) not in selected:
+                deferred.append({'channel': channel, 'id': item.get('id', item.get('url')), 'reason': 'Source read limit'})
+    for query, text in sorted(query_text.items()):
+        members = {_source_key(channel, item) for (key, channel), rows in queues.items() if key == query
+                   for _, item in rows}
+        if members and not members & selected:
+            for channel in sorted({key[0] for key in members}):
+                deferred.append({'channel': channel, 'query': text,
+                                 'reason': 'Source read limit; query has no selected source'})
+    for channel, item in pending:
         try:
             if channel == 'knowledge':
                 doc = await local.fetch_document(item['id'], expected_revision=item['revision'], max_chars=_MAX_SOURCE_CHARS)

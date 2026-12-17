@@ -1,0 +1,702 @@
+{
+  "schema_version": 1,
+  "name": "scoped-routing-attribution-v1",
+  "provenance": "Added after independent review exposed aggregate-only acceptance. Explicit per-request oracle, not independently human-authored; old fixture/catalog/outputs retained unchanged.",
+  "fixture_sha256": "707f1ce2e369cd3112d509732185ed07f430c9eabf9e8f2a318cc397f9a13535",
+  "catalog_sha256": "684e5f5e3e22f1feedaf086ace4b05f52c9ac196dd7f32857511b73a59d92f05",
+  "cases": {
+    "cuda-only-negative": {
+      "per_request": {
+        "q": {
+          "target_candidate": [],
+          "condition": [],
+          "reference_required": [
+            "tensorcore/cuda.md"
+          ],
+          "unknown_required": []
+        }
+      },
+      "plan": []
+    },
+    "excluded-prefill-negative": {
+      "per_request": {
+        "q": {
+          "target_candidate": [],
+          "condition": [],
+          "reference_required": [
+            "decode-only/tpu.md"
+          ],
+          "unknown_required": []
+        }
+      },
+      "plan": []
+    },
+    "pipeline-b1": {
+      "per_request": {
+        "q": {
+          "target_candidate": [
+            "pipeline/tpu-decode.md"
+          ],
+          "condition": [
+            "pipeline/conditional.md"
+          ],
+          "reference_required": [],
+          "unknown_required": []
+        }
+      },
+      "plan": [
+        {
+          "id": "pipeline/tpu-decode.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "target_candidate",
+              "parent_ids": []
+            }
+          ]
+        }
+      ]
+    },
+    "pipeline-b2": {
+      "per_request": {
+        "q": {
+          "target_candidate": [
+            "pipeline/tpu-decode.md"
+          ],
+          "condition": [
+            "pipeline/conditional.md"
+          ],
+          "reference_required": [],
+          "unknown_required": []
+        }
+      },
+      "plan": [
+        {
+          "id": "pipeline/tpu-decode.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "target_candidate",
+              "parent_ids": []
+            }
+          ]
+        },
+        {
+          "id": "pipeline/conditional.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "condition",
+              "parent_ids": [
+                "pipeline/tpu-decode.md"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "sparse-b2": {
+      "per_request": {
+        "q": {
+          "target_candidate": [
+            "reduction/sparse.md"
+          ],
+          "condition": [
+            "reduction/conditional.md"
+          ],
+          "reference_required": [
+            "reduction/dense.md"
+          ],
+          "unknown_required": []
+        }
+      },
+      "plan": [
+        {
+          "id": "reduction/sparse.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "target_candidate",
+              "parent_ids": []
+            }
+          ]
+        },
+        {
+          "id": "reduction/conditional.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "condition",
+              "parent_ids": [
+                "reduction/sparse.md"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "cuda-symmetric": {
+      "per_request": {
+        "q": {
+          "target_candidate": [
+            "pipeline/cuda-decode.md"
+          ],
+          "condition": [],
+          "reference_required": [
+            "pipeline/tpu-decode.md"
+          ],
+          "unknown_required": []
+        }
+      },
+      "plan": [
+        {
+          "id": "pipeline/cuda-decode.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "target_candidate",
+              "parent_ids": []
+            }
+          ]
+        }
+      ]
+    },
+    "prefill-symmetric": {
+      "per_request": {
+        "q": {
+          "target_candidate": [
+            "pipeline/tpu-prefill.md"
+          ],
+          "condition": [],
+          "reference_required": [],
+          "unknown_required": [
+            "pipeline/tpu-decode.md"
+          ]
+        }
+      },
+      "plan": [
+        {
+          "id": "pipeline/tpu-prefill.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "target_candidate",
+              "parent_ids": []
+            }
+          ]
+        }
+      ]
+    },
+    "dense-symmetric": {
+      "per_request": {
+        "q": {
+          "target_candidate": [
+            "reduction/dense.md"
+          ],
+          "condition": [],
+          "reference_required": [
+            "reduction/sparse.md"
+          ],
+          "unknown_required": []
+        }
+      },
+      "plan": [
+        {
+          "id": "reduction/dense.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "target_candidate",
+              "parent_ids": []
+            }
+          ]
+        }
+      ]
+    },
+    "softmax-prefill": {
+      "per_request": {
+        "q": {
+          "target_candidate": [
+            "attention/prefill.md"
+          ],
+          "condition": [],
+          "reference_required": [],
+          "unknown_required": [
+            "attention/decode.md"
+          ]
+        }
+      },
+      "plan": [
+        {
+          "id": "attention/prefill.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "target_candidate",
+              "parent_ids": []
+            }
+          ]
+        }
+      ]
+    },
+    "softmax-decode": {
+      "per_request": {
+        "q": {
+          "target_candidate": [
+            "attention/decode.md"
+          ],
+          "condition": [],
+          "reference_required": [],
+          "unknown_required": [
+            "attention/prefill.md"
+          ]
+        }
+      },
+      "plan": [
+        {
+          "id": "attention/decode.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "target_candidate",
+              "parent_ids": []
+            }
+          ]
+        }
+      ]
+    },
+    "bom-crlf-unicode": {
+      "per_request": {
+        "q": {
+          "target_candidate": [
+            "encodings/unicode.md"
+          ],
+          "condition": [],
+          "reference_required": [],
+          "unknown_required": []
+        }
+      },
+      "plan": [
+        {
+          "id": "encodings/unicode.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "target_candidate",
+              "parent_ids": []
+            }
+          ]
+        }
+      ]
+    },
+    "unannotated-prose": {
+      "per_request": {
+        "q": {
+          "target_candidate": [],
+          "condition": [],
+          "reference_required": [],
+          "unknown_required": [
+            "unknown/source.md"
+          ]
+        }
+      },
+      "plan": []
+    },
+    "two-targets-b2": {
+      "per_request": {
+        "a": {
+          "target_candidate": [
+            "pipeline/tpu-decode.md"
+          ],
+          "condition": [
+            "pipeline/conditional.md"
+          ],
+          "reference_required": [],
+          "unknown_required": [
+            "pipeline/cuda-decode.md"
+          ]
+        },
+        "b": {
+          "target_candidate": [
+            "pipeline/cuda-decode.md"
+          ],
+          "condition": [],
+          "reference_required": [
+            "pipeline/tpu-decode.md",
+            "pipeline/conditional.md"
+          ],
+          "unknown_required": []
+        }
+      },
+      "plan": [
+        {
+          "id": "pipeline/cuda-decode.md",
+          "served": [
+            {
+              "request_id": "b",
+              "lane": "target_candidate",
+              "parent_ids": []
+            }
+          ]
+        },
+        {
+          "id": "pipeline/tpu-decode.md",
+          "served": [
+            {
+              "request_id": "a",
+              "lane": "target_candidate",
+              "parent_ids": []
+            }
+          ]
+        }
+      ]
+    },
+    "two-targets-shortage": {
+      "per_request": {
+        "a": {
+          "target_candidate": [
+            "pipeline/tpu-decode.md"
+          ],
+          "condition": [
+            "pipeline/conditional.md"
+          ],
+          "reference_required": [],
+          "unknown_required": [
+            "pipeline/cuda-decode.md"
+          ]
+        },
+        "b": {
+          "target_candidate": [
+            "pipeline/cuda-decode.md"
+          ],
+          "condition": [],
+          "reference_required": [
+            "pipeline/tpu-decode.md",
+            "pipeline/conditional.md"
+          ],
+          "unknown_required": []
+        }
+      },
+      "plan": [
+        {
+          "id": "pipeline/cuda-decode.md",
+          "served": [
+            {
+              "request_id": "b",
+              "lane": "target_candidate",
+              "parent_ids": []
+            }
+          ]
+        }
+      ]
+    },
+    "shared-target-condition": {
+      "per_request": {
+        "a": {
+          "target_candidate": [
+            "pipeline/tpu-decode.md"
+          ],
+          "condition": [
+            "pipeline/conditional.md"
+          ],
+          "reference_required": [],
+          "unknown_required": []
+        },
+        "b": {
+          "target_candidate": [
+            "pipeline/tpu-decode.md"
+          ],
+          "condition": [
+            "pipeline/conditional.md"
+          ],
+          "reference_required": [],
+          "unknown_required": []
+        }
+      },
+      "plan": [
+        {
+          "id": "pipeline/tpu-decode.md",
+          "served": [
+            {
+              "request_id": "a",
+              "lane": "target_candidate",
+              "parent_ids": []
+            },
+            {
+              "request_id": "b",
+              "lane": "target_candidate",
+              "parent_ids": []
+            }
+          ]
+        },
+        {
+          "id": "pipeline/conditional.md",
+          "served": [
+            {
+              "request_id": "a",
+              "lane": "condition",
+              "parent_ids": [
+                "pipeline/tpu-decode.md"
+              ]
+            },
+            {
+              "request_id": "b",
+              "lane": "condition",
+              "parent_ids": [
+                "pipeline/tpu-decode.md"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "no-catalog": {
+      "per_request": {
+        "q": {
+          "target_candidate": [],
+          "condition": [],
+          "reference_required": [],
+          "unknown_required": [
+            "pipeline/tpu-decode.md",
+            "pipeline/cuda-decode.md",
+            "pipeline/conditional.md"
+          ]
+        }
+      },
+      "plan": []
+    },
+    "stale-catalog": {
+      "per_request": {
+        "q": {
+          "target_candidate": [],
+          "condition": [],
+          "reference_required": [
+            "pipeline/conditional.md"
+          ],
+          "unknown_required": [
+            "pipeline/tpu-decode.md",
+            "pipeline/cuda-decode.md"
+          ]
+        }
+      },
+      "plan": []
+    },
+    "forged-quote": {
+      "per_request": {
+        "q": {
+          "target_candidate": [
+            "pipeline/tpu-decode.md"
+          ],
+          "condition": [
+            "pipeline/conditional.md"
+          ],
+          "reference_required": [],
+          "unknown_required": []
+        }
+      },
+      "plan": [
+        {
+          "id": "pipeline/tpu-decode.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "target_candidate",
+              "parent_ids": []
+            }
+          ]
+        },
+        {
+          "id": "pipeline/conditional.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "condition",
+              "parent_ids": [
+                "pipeline/tpu-decode.md"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "missing-link": {
+      "per_request": {
+        "q": {
+          "target_candidate": [
+            "pipeline/tpu-decode.md"
+          ],
+          "condition": [],
+          "reference_required": [
+            "pipeline/conditional.md"
+          ],
+          "unknown_required": []
+        }
+      },
+      "plan": [
+        {
+          "id": "pipeline/tpu-decode.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "target_candidate",
+              "parent_ids": []
+            }
+          ]
+        }
+      ]
+    },
+    "target-removed-before-fetch": {
+      "per_request": {
+        "q": {
+          "target_candidate": [
+            "pipeline/tpu-decode.md"
+          ],
+          "condition": [
+            "pipeline/conditional.md"
+          ],
+          "reference_required": [],
+          "unknown_required": []
+        }
+      },
+      "plan": [
+        {
+          "id": "pipeline/tpu-decode.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "target_candidate",
+              "parent_ids": []
+            }
+          ]
+        },
+        {
+          "id": "pipeline/conditional.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "condition",
+              "parent_ids": [
+                "pipeline/tpu-decode.md"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "condition-removed-before-fetch": {
+      "per_request": {
+        "q": {
+          "target_candidate": [
+            "pipeline/tpu-decode.md"
+          ],
+          "condition": [
+            "pipeline/conditional.md"
+          ],
+          "reference_required": [],
+          "unknown_required": []
+        }
+      },
+      "plan": [
+        {
+          "id": "pipeline/tpu-decode.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "target_candidate",
+              "parent_ids": []
+            }
+          ]
+        },
+        {
+          "id": "pipeline/conditional.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "condition",
+              "parent_ids": [
+                "pipeline/tpu-decode.md"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "source-changed-before-fetch": {
+      "per_request": {
+        "q": {
+          "target_candidate": [
+            "pipeline/tpu-decode.md"
+          ],
+          "condition": [
+            "pipeline/conditional.md"
+          ],
+          "reference_required": [],
+          "unknown_required": []
+        }
+      },
+      "plan": [
+        {
+          "id": "pipeline/tpu-decode.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "target_candidate",
+              "parent_ids": []
+            }
+          ]
+        },
+        {
+          "id": "pipeline/conditional.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "condition",
+              "parent_ids": [
+                "pipeline/tpu-decode.md"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "condition-oversize-before-fetch": {
+      "per_request": {
+        "q": {
+          "target_candidate": [
+            "pipeline/tpu-decode.md"
+          ],
+          "condition": [
+            "pipeline/conditional.md"
+          ],
+          "reference_required": [],
+          "unknown_required": []
+        }
+      },
+      "plan": [
+        {
+          "id": "pipeline/tpu-decode.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "target_candidate",
+              "parent_ids": []
+            }
+          ]
+        },
+        {
+          "id": "pipeline/conditional.md",
+          "served": [
+            {
+              "request_id": "q",
+              "lane": "condition",
+              "parent_ids": [
+                "pipeline/tpu-decode.md"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "manifest_sha256": "3462679c70e780730750c2d56ce969c37e31479798c7b6ba53bd1699612f255a"
+}

@@ -46,6 +46,8 @@ def _publication(store, marker):
     details = marker.details
     require(set(details) == {'type', 'manifest', 'result', 'bundles', 'plans'}, 'Invalid publication fields')
     manifest = load_manifest(store, ArtifactRef(**details['manifest']))
+    require(manifest.to_dict()['request']['tool_versions'].get('offline_research') != '1',
+            'Offline research is not a publication or executable preparation result')
     result = json.loads(store.artifacts.read(ArtifactRef(**details['result'])))
     require(manifest.to_dict()['request']['task_id'] == marker.task_id == marker.target_id,
             'Publication belongs to another Task')

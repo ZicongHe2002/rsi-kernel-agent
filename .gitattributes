@@ -1,3 +1,4 @@
 # Preserve the byte identities recorded by the acceptance audit.
 /.artifacts/** -text
 /knowledge-site/manifests/** -text
+/tools/*.sh text eol=lf

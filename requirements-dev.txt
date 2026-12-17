@@ -1,0 +1,7 @@
+# Test discovery imports the Method1 and numerical test modules as well as MCP.
+# Core package installation and tools/verify.py smoke need no runtime packages.
+-r knowledge-site/requirements-mcp.txt
+pytest
+numpy
+ml_dtypes
+PyYAML

@@ -1,0 +1,697 @@
+{
+  "schema_version": 1,
+  "name": "representative-v1",
+  "scope": "synthetic proxy, not personal-library statistics",
+  "annotation": "Agent-authored before implementation; not human-reviewed; no adaptive holdout tuning.",
+  "provenance": {
+    "kind": "new synthetic examples; no user documents copied",
+    "warning": "Author also implements the fixed approved policy. Family-isolated, not an independent human benchmark."
+  },
+  "notes": [
+    {
+      "id": "dma-staging/a.md",
+      "family": "dma-staging",
+      "split": "dev",
+      "mtime": 1700000100,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIGV4YW1wbGUKCiMjIFN0YWdlIGFzeW5jaHJvbm91cyBETUEKQXN5bmNocm9ub3VzIERNQSBiZWdpbnMgYmVmb3JlIGNvbXB1dGUuIERvdWJsZSBidWZmZXJpbmcgb3ZlcmxhcHMgaW5kZXBlbmRlbnQgdHJhbnNmZXIgc3RhZ2VzOyB3YWl0IGJlZm9yZSByZXVzZS4K",
+      "sha256": "2c2ea4e174e4a999f01bb9fca78ba9a5c87dc545646a4ca75728cd1db2dfe61d"
+    },
+    {
+      "id": "dma-staging/b.md",
+      "family": "dma-staging",
+      "split": "dev",
+      "mtime": 1700000101,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIGV4YW1wbGUKCiMjIEd1YXJkIGFzeW5jaHJvbm91cyBETUEKQXN5bmNocm9ub3VzIERNQSB1c2VzIHR3byBidWZmZXJzLiBUaGUgb3ZlcmxhcCByZXF1aXJlcyBvd25lcnNoaXAgZ3VhcmRzIGJlZm9yZSByZXVzaW5nIGEgdHJhbnNmZXIgc2xvdC4K",
+      "sha256": "9056d9315bb1af6b17dc55d140732a13523a3697814a835b783591a3e34148ee"
+    },
+    {
+      "id": "dma-staging/distractor.md",
+      "family": "dma-staging",
+      "split": "dev",
+      "mtime": 1800000000,
+      "bytes_b64": "IyBBZG1pbmlzdHJhdGl2ZSBleGFtcGxlCkRNQSBoZXJlIG5hbWVzIGEgbXVuaWNpcGFsIGFjY291bnRpbmcgcmVnaXN0ZXIuIEludmVudG9yeSBzdGFnZXMgbGlzdCBwYXltZW50cywgbm90IGEgZGV2aWNlIHBpcGVsaW5lLgo=",
+      "sha256": "bd3b87012abf84ec4af031be0e01f64c507acd7cdf8f706ab903a4f4854bfaec"
+    },
+    {
+      "id": "register-lifetime/a.md",
+      "family": "register-lifetime",
+      "split": "dev",
+      "mtime": 1700000103,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIGV4YW1wbGUKCiMjIFJlZ2lzdGVyIHNwaWxsaW5nIGxpZmV0aW1lcwpSZWdpc3RlciBzcGlsbGluZyBjYW4gZmFsbCB3aGVuIGxpdmUgcmFuZ2VzIHNob3J0ZW4uIFNwbGl0IGEgbGFyZ2UgdGlsZSB3aGlsZSBjaGVja2luZyBleHRyYSBsb2Fkcy4K",
+      "sha256": "4e64ef1d81cb23fae7a9eee1c1423b47843f5fce636082f6bd07c7aba94a0297"
+    },
+    {
+      "id": "register-lifetime/b.md",
+      "family": "register-lifetime",
+      "split": "dev",
+      "mtime": 1700000104,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIGV4YW1wbGUKCiMjIFJlZ2lzdGVyIHNwaWxsaW5nIHRyYWRlb2ZmcwpSZWdpc3RlciBzcGlsbGluZyBkZXBlbmRzIG9uIHNpbXVsdGFuZW91c2x5IGxpdmUgdmFsdWVzLiBTaG9ydGVuIGxpdmUgcmFuZ2VzIHdpdGhvdXQgY2xhaW1pbmcgZmV3ZXIgc3BpbGxzIHByb3ZlIHNwZWVkdXAuCg==",
+      "sha256": "616eb1e9a177b70018b8ccd821543ae6a3c5a0f2213be9d7a4456a68659b2e06"
+    },
+    {
+      "id": "register-lifetime/distractor.md",
+      "family": "register-lifetime",
+      "split": "dev",
+      "mtime": 1800000001,
+      "bytes_b64": "IyBBZG1pbmlzdHJhdGl2ZSBleGFtcGxlCkEgcmVnaXN0ZXIgaXMgYSBzaG9wIHRpbGwuIFNwaWxsaW5nIGEgZHJpbmsgaXMgYW4gaW5jaWRlbnQgZW50cnk7IG5vIGxpdmUgdmFsdWVzIG9yIGNvbXBpbGVyIGFyZSBkaXNjdXNzZWQuCg==",
+      "sha256": "602b722bb1f4f9719eee3db7aa033de01cf42b8952eb337bb7518f9f1fdbc06a"
+    },
+    {
+      "id": "streaming-normalizer/a.md",
+      "family": "streaming-normalizer",
+      "split": "dev",
+      "mtime": 1700000106,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIGV4YW1wbGUKCiMjIE9ubGluZSBzb2Z0bWF4IHN0YXRlCk9ubGluZSBzb2Z0bWF4IHByb2Nlc3NlcyBhdHRlbnRpb24gYmxvY2tzIHdpdGggYSBydW5uaW5nIG1heGltdW0gYW5kIHN1bS4gUmVzY2FsZSBiZWZvcmUgYSBtZXJnZS4K",
+      "sha256": "79f5a6d6fb6ef9594b207a7e86c7e5181906458767bd27b2e4d8892429d9847f"
+    },
+    {
+      "id": "streaming-normalizer/b.md",
+      "family": "streaming-normalizer",
+      "split": "dev",
+      "mtime": 1700000107,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIGV4YW1wbGUKCiMjIE9ubGluZSBzb2Z0bWF4IG1lcmdlCk9ubGluZSBzb2Z0bWF4IGNhbiBtZXJnZSBkaXNqb2ludCBhdHRlbnRpb24gYmxvY2tzIGFmdGVyIHJlc2NhbGluZyBib3RoIHBhcnRpYWwgc3RhdGVzLiBFbXB0eSBibG9ja3MgbmVlZCBhIGd1YXJkLgo=",
+      "sha256": "b99581d34dda2c7373a062fc2acc6f9d719497720db99a96aee6080919bcdf88"
+    },
+    {
+      "id": "streaming-normalizer/distractor.md",
+      "family": "streaming-normalizer",
+      "split": "dev",
+      "mtime": 1800000002,
+      "bytes_b64": "IyBBZG1pbmlzdHJhdGl2ZSBleGFtcGxlCk9ubGluZSBpcyBhIHNob3AgbmFtZS4gQSBzdHJlYW1pbmcgbXVzaWMgcG9zdGVyIGhhcyBubyBub3JtYWxpemF0aW9uLCBhdHRlbnRpb24gc3RhdGUgb3IgcmVkdWN0aW9uIGFsZ29yaXRobS4K",
+      "sha256": "e3621801792d25af2c540552c89d332acd2d6f19da5d10a1baf5587f043343c0"
+    },
+    {
+      "id": "persistent-cache/a.md",
+      "family": "persistent-cache",
+      "split": "dev",
+      "mtime": 1700000109,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIGV4YW1wbGUKCiMjIEltbXV0YWJsZSBjYWNoZSBjb250cmFjdApBbiBpbW11dGFibGUgY2FjaGUgcHJlc2VydmVzIGlucHV0IHN0YXRlLiBSZXR1cm4gYSBjb21wbGV0ZSBuZXcgY2FjaGUgYW5kIHJldGFpbiB0aGUgdW51c2VkIHJlZ2lvbi4K",
+      "sha256": "203a65d718c5803d1b7c71e5c0ffbfab9e2233d85ee2f39b3cd99100db374a6f"
+    },
+    {
+      "id": "persistent-cache/b.md",
+      "family": "persistent-cache",
+      "split": "dev",
+      "mtime": 1700000110,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIGV4YW1wbGUKCiMjIEltbXV0YWJsZSBjYWNoZSBib3VuZGFyaWVzCkFuIGltbXV0YWJsZSBjYWNoZSB1cGRhdGUgbXVzdCBwcmVzZXJ2ZSBpbnB1dCBzdGF0ZSBhbmQgYm91bmRhcnkgdmFsdWVzLiBDaGVjayB0aGUgZW50aXJlIHJlc3VsdCwgbm90IG9ubHkgdGhlIGFjdGl2ZSB0aWxlLgo=",
+      "sha256": "a818a3a9ffe6c638334549aae4fe9e2e9630aa67b901c2ac5501a7057bbe4240"
+    },
+    {
+      "id": "persistent-cache/distractor.md",
+      "family": "persistent-cache",
+      "split": "dev",
+      "mtime": 1800000003,
+      "bytes_b64": "IyBBZG1pbmlzdHJhdGl2ZSBleGFtcGxlCkNhY2hlIGlzIGEgZmljdGlvbmFsIHJlc3RhdXJhbnQuIE1lbnUgc3RhdGUgYW5kIHJldHVybiBwb2xpY3kgcmVmZXIgdG8gbWVhbHMsIG5vdCB0ZW5zb3IgY29ycmVjdG5lc3MuCg==",
+      "sha256": "22f55885a6bca5f01f7cbfa509ca2b9c7e27fafb61c2b5b097bec5d07c25c2a8"
+    },
+    {
+      "id": "layout-strides/a.md",
+      "family": "layout-strides",
+      "split": "holdout",
+      "mtime": 1700000112,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIGV4YW1wbGUKCiMjIFN0cmlkZWQgbGF5b3V0IHRyYW5zcG9zZQpBIHN0cmlkZWQgbGF5b3V0IG1heSByZXF1aXJlIGEgdHJhbnNwb3NlIGJlZm9yZSBhIHZlY3RvciBsb2FkLiBDaGVjayBzdHJpZGVzIGFuZCB0aWxlIGJvdW5kYXJpZXM7IG5vIGRldmljZS13aWRlIHNwZWVkIGNsYWltIGZvbGxvd3MuCg==",
+      "sha256": "1082703477840be8523555398f14e3ccba5a323fc17c84cea58da234e0103323"
+    },
+    {
+      "id": "layout-strides/b.md",
+      "family": "layout-strides",
+      "split": "holdout",
+      "mtime": 1700000113,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIGV4YW1wbGUKCiMjIFN0cmlkZWQgbGF5b3V0IGJvdW5kYXJpZXMKQSBzdHJpZGVkIGxheW91dCB3aXRoIG5vbnVuaXQgc3RyaWRlcyBuZWVkcyBleHBsaWNpdCB0cmFuc3Bvc2UgaW5kZXhpbmcuIFZhbGlkYXRlIHRoZSBsYXN0IHBhcnRpYWwgdGlsZSBpbmRlcGVuZGVudGx5Lgo=",
+      "sha256": "44e1753fd53174ea1a5e780ca4fc37c2d690f11297b0e91941dfc9be7131aa72"
+    },
+    {
+      "id": "layout-strides/distractor.md",
+      "family": "layout-strides",
+      "split": "holdout",
+      "mtime": 1800000004,
+      "bytes_b64": "IyBBZG1pbmlzdHJhdGl2ZSBleGFtcGxlCkxheW91dCBpcyB0aGUgcGFnZSBhcnJhbmdlbWVudCBvZiBhIGNhbGVuZGFyLiBTdHJpZGVzIGFyZSBhIHJ1bm5pbmcgY2x1YiBzbG9nYW47IHRoaXMgbm90ZSBoYXMgbm8gYXJyYXkgaW5kZXhpbmcuCg==",
+      "sha256": "fb37e7379828b9bcdaae325c8aa8a72853055f8831366f550c6b7b14d666b974"
+    },
+    {
+      "id": "fusion-materialization/a.md",
+      "family": "fusion-materialization",
+      "split": "holdout",
+      "mtime": 1700000115,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIGV4YW1wbGUKCiMjIEZ1c2lvbiBib3VuZGFyeSBidWZmZXJzCkEgZnVzaW9uIGJvdW5kYXJ5IGNhbiBtYXRlcmlhbGl6ZSBhbiBpbnRlcm1lZGlhdGUgYnVmZmVyLiBBIGZ1c2VkIGNvbnN1bWVyIG1heSBhdm9pZCBtYXRlcmlhbGl6YXRpb24gYXQgdGhlIGNvc3Qgb2YgbGl2ZSB2YWx1ZXMuCg==",
+      "sha256": "a7ce0a72e3c4b186a23cd070aa968451a5fc2daa5fd4b8b4c0005a42ff5692b9"
+    },
+    {
+      "id": "fusion-materialization/b.md",
+      "family": "fusion-materialization",
+      "split": "holdout",
+      "mtime": 1700000116,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIGV4YW1wbGUKCiMjIEZ1c2lvbiBib3VuZGFyeSB0cmFkZW9mZnMKQSBmdXNpb24gYm91bmRhcnkgc2VwYXJhdGVzIHByb2R1Y2VyIGFuZCBjb25zdW1lci4gSW5zcGVjdCBtYXRlcmlhbGl6YXRpb24gYW5kIGNvbXBhcmUgdGhlIGZ1c2VkIGNvbXB1dGF0aW9uIHVuZGVyIGlkZW50aWNhbCBpbnB1dHMuCg==",
+      "sha256": "09394bbb23f6d8741a8c1c213c6fc6e6a46204ae81f2af8dd8c83eaa7e0d3a4c"
+    },
+    {
+      "id": "fusion-materialization/distractor.md",
+      "family": "fusion-materialization",
+      "split": "holdout",
+      "mtime": 1800000005,
+      "bytes_b64": "IyBBZG1pbmlzdHJhdGl2ZSBleGFtcGxlCkZ1c2lvbiBpcyBhIGJhbmQuIEEgY2l0eSBib3VuZGFyeSBhbmQgYSBjb25zdW1lciB0aWNrZXQgbm90aWNlIHByb3ZpZGUgbm8gY29tcGlsZXIgdHJhbnNmb3JtYXRpb24uCg==",
+      "sha256": "22d81d1fe838fae84aef25be84a9bf48eb5a8e18547221bc141f3175a71afad3"
+    },
+    {
+      "id": "hierarchical-tree/a.md",
+      "family": "hierarchical-tree",
+      "split": "holdout",
+      "mtime": 1700000118,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIGV4YW1wbGUKCiMjIEhpZXJhcmNoaWNhbCByZWR1Y3Rpb24gdHJlZQpBIGhpZXJhcmNoaWNhbCByZWR1Y3Rpb24gY29tYmluZXMgZGlzam9pbnQgYmxvY2sgc3RhdGVzIGluIGEgdHJlZS4gQXNzb2NpYXRpdml0eSBpbiBleGFjdCBhcml0aG1ldGljIGRvZXMgbm90IHNldHRsZSByb3VuZGluZy4K",
+      "sha256": "d86815d0d9ffaa029d3d8fc6a157de6da1fc6b538861870b9039aec043c0d6ce"
+    },
+    {
+      "id": "hierarchical-tree/b.md",
+      "family": "hierarchical-tree",
+      "split": "holdout",
+      "mtime": 1700000119,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIGV4YW1wbGUKCiMjIEhpZXJhcmNoaWNhbCByZWR1Y3Rpb24gaWRlbnRpdHkKQSBoaWVyYXJjaGljYWwgcmVkdWN0aW9uIG5lZWRzIGFuIGlkZW50aXR5IGZvciBlbXB0eSBibG9ja3MuIFByb3ZlIHRoZSB0cmVlIG1lcmdlIHByZXNlcnZlcyB0aGUgcmVkdWN0aW9uIHN0YXRlIGJlZm9yZSB0aW1pbmcgaXQuCg==",
+      "sha256": "39bd2c8357c8d66ee2c9b36629e1810aa61f5379661c083741a87746be50da09"
+    },
+    {
+      "id": "hierarchical-tree/distractor.md",
+      "family": "hierarchical-tree",
+      "split": "holdout",
+      "mtime": 1800000006,
+      "bytes_b64": "IyBBZG1pbmlzdHJhdGl2ZSBleGFtcGxlCkEgcmVkdWN0aW9uIGluIHRpY2tldCBwcmljZXMgZnVuZHMgYSB0cmVlIHBsYW50aW5nIGV2ZW50LiBCbG9ja3MgYXJlIGNpdHkgYmxvY2tzIHJhdGhlciB0aGFuIHBhcnRpYWwgbnVtZXJpYyBzdGF0ZXMuCg==",
+      "sha256": "481c0f53a8050daf7ec631b6ca19bd9bf3d74d26d95da276ed7dac808104a62c"
+    },
+    {
+      "id": "accumulation-precision/a.md",
+      "family": "accumulation-precision",
+      "split": "holdout",
+      "mtime": 1700000121,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIGV4YW1wbGUKCiMjIEZQMzIgYWNjdW11bGF0aW9uIGVycm9yCkZQMzIgYWNjdW11bGF0aW9uIGNoYW5nZXMgcm91bmRpbmcgcmVsYXRpdmUgdG8gQkYxNiBhY2N1bXVsYXRpb24uIEJvdW5kIGZpbml0ZS1wcmVjaXNpb24gZXJyb3IgZm9yIHRoZSB3b3JrbG9hZCBiZWZvcmUgY29tcGFyaW5nIHJ1bnRpbWUuCg==",
+      "sha256": "ba50247e7150bc96b894950e0343e7cf7e6016f5813bb72f0c57cf6cb1faaa13"
+    },
+    {
+      "id": "accumulation-precision/b.md",
+      "family": "accumulation-precision",
+      "split": "holdout",
+      "mtime": 1700000122,
+      "bytes_b64": "IyBTeW50aGV0aWMgdGVjaG5pY2FsIGV4YW1wbGUKCiMjIEZQMzIgYWNjdW11bGF0aW9uIHRvbGVyYW5jZQpGUDMyIGFjY3VtdWxhdGlvbiBuZWVkcyBhIGRlY2xhcmVkIGVycm9yIHRvbGVyYW5jZS4gTWF0aGVtYXRpY2FsIGVxdWFsaXR5IGlzIG5vdCBiaXR3aXNlIGVxdWFsaXR5IGFmdGVyIHJvdW5kaW5nLgo=",
+      "sha256": "45e985dd7699daa3097da3e1b807e894aaf4aed471d9737bf533cc831f5981f1"
+    },
+    {
+      "id": "accumulation-precision/distractor.md",
+      "family": "accumulation-precision",
+      "split": "holdout",
+      "mtime": 1800000007,
+      "bytes_b64": "IyBBZG1pbmlzdHJhdGl2ZSBleGFtcGxlCkFuIGFjY3VtdWxhdGlvbiBvZiBwb3N0Y2FyZHMgaXMgYSBob2JieS4gUHJlY2lzaW9uIGlzIGEgc3RhdGlvbmVyeSBicmFuZCwgbm90IGEgZmxvYXRpbmctcG9pbnQgZXJyb3IgZ3VhcmFudGVlLgo=",
+      "sha256": "1a95e9a5b051ec86dbad193bbd9788842758753328e64a9664d164a2e2a482b7"
+    }
+  ],
+  "queries": [
+    {
+      "id": "dma-staging-literal",
+      "query": "asynchronous DMA",
+      "kind": "literal",
+      "language": "en",
+      "route": "implementation",
+      "family": "dma-staging",
+      "split": "dev",
+      "qrels": [
+        {
+          "id": "dma-staging/a.md",
+          "locator": "heading:Stage asynchronous DMA",
+          "excerpt": "Asynchronous DMA begins before compute. Double buffering overlaps independent transfer stages; wait before reuse.",
+          "reason": "Explains dma-staging and its correctness or implementation constraint."
+        },
+        {
+          "id": "dma-staging/b.md",
+          "locator": "heading:Guard asynchronous DMA",
+          "excerpt": "Asynchronous DMA uses two buffers. The overlap requires ownership guards before reusing a transfer slot.",
+          "reason": "Explains dma-staging and its correctness or implementation constraint."
+        }
+      ]
+    },
+    {
+      "id": "dma-staging-intent",
+      "query": "双缓冲 overlap DMA stages",
+      "kind": "intent",
+      "language": "zh/mixed",
+      "route": "implementation",
+      "family": "dma-staging",
+      "split": "dev",
+      "qrels": [
+        {
+          "id": "dma-staging/a.md",
+          "locator": "heading:Stage asynchronous DMA",
+          "excerpt": "Asynchronous DMA begins before compute. Double buffering overlaps independent transfer stages; wait before reuse.",
+          "reason": "Explains dma-staging and its correctness or implementation constraint."
+        },
+        {
+          "id": "dma-staging/b.md",
+          "locator": "heading:Guard asynchronous DMA",
+          "excerpt": "Asynchronous DMA uses two buffers. The overlap requires ownership guards before reusing a transfer slot.",
+          "reason": "Explains dma-staging and its correctness or implementation constraint."
+        }
+      ]
+    },
+    {
+      "id": "register-lifetime-literal",
+      "query": "register spilling",
+      "kind": "literal",
+      "language": "en",
+      "route": "implementation",
+      "family": "register-lifetime",
+      "split": "dev",
+      "qrels": [
+        {
+          "id": "register-lifetime/a.md",
+          "locator": "heading:Register spilling lifetimes",
+          "excerpt": "Register spilling can fall when live ranges shorten. Split a large tile while checking extra loads.",
+          "reason": "Explains register-lifetime and its correctness or implementation constraint."
+        },
+        {
+          "id": "register-lifetime/b.md",
+          "locator": "heading:Register spilling tradeoffs",
+          "excerpt": "Register spilling depends on simultaneously live values. Shorten live ranges without claiming fewer spills prove speedup.",
+          "reason": "Explains register-lifetime and its correctness or implementation constraint."
+        }
+      ]
+    },
+    {
+      "id": "register-lifetime-intent",
+      "query": "寄存器溢出 shorten live ranges",
+      "kind": "intent",
+      "language": "zh/mixed",
+      "route": "implementation",
+      "family": "register-lifetime",
+      "split": "dev",
+      "qrels": [
+        {
+          "id": "register-lifetime/a.md",
+          "locator": "heading:Register spilling lifetimes",
+          "excerpt": "Register spilling can fall when live ranges shorten. Split a large tile while checking extra loads.",
+          "reason": "Explains register-lifetime and its correctness or implementation constraint."
+        },
+        {
+          "id": "register-lifetime/b.md",
+          "locator": "heading:Register spilling tradeoffs",
+          "excerpt": "Register spilling depends on simultaneously live values. Shorten live ranges without claiming fewer spills prove speedup.",
+          "reason": "Explains register-lifetime and its correctness or implementation constraint."
+        }
+      ]
+    },
+    {
+      "id": "streaming-normalizer-literal",
+      "query": "online softmax",
+      "kind": "literal",
+      "language": "en",
+      "route": "algorithm",
+      "family": "streaming-normalizer",
+      "split": "dev",
+      "qrels": [
+        {
+          "id": "streaming-normalizer/a.md",
+          "locator": "heading:Online softmax state",
+          "excerpt": "Online softmax processes attention blocks with a running maximum and sum. Rescale before a merge.",
+          "reason": "Explains streaming-normalizer and its correctness or implementation constraint."
+        },
+        {
+          "id": "streaming-normalizer/b.md",
+          "locator": "heading:Online softmax merge",
+          "excerpt": "Online softmax can merge disjoint attention blocks after rescaling both partial states. Empty blocks need a guard.",
+          "reason": "Explains streaming-normalizer and its correctness or implementation constraint."
+        }
+      ]
+    },
+    {
+      "id": "streaming-normalizer-intent",
+      "query": "在线归一化 merge attention blocks",
+      "kind": "intent",
+      "language": "zh/mixed",
+      "route": "algorithm",
+      "family": "streaming-normalizer",
+      "split": "dev",
+      "qrels": [
+        {
+          "id": "streaming-normalizer/a.md",
+          "locator": "heading:Online softmax state",
+          "excerpt": "Online softmax processes attention blocks with a running maximum and sum. Rescale before a merge.",
+          "reason": "Explains streaming-normalizer and its correctness or implementation constraint."
+        },
+        {
+          "id": "streaming-normalizer/b.md",
+          "locator": "heading:Online softmax merge",
+          "excerpt": "Online softmax can merge disjoint attention blocks after rescaling both partial states. Empty blocks need a guard.",
+          "reason": "Explains streaming-normalizer and its correctness or implementation constraint."
+        }
+      ]
+    },
+    {
+      "id": "persistent-cache-literal",
+      "query": "immutable cache",
+      "kind": "literal",
+      "language": "en",
+      "route": "algorithm",
+      "family": "persistent-cache",
+      "split": "dev",
+      "qrels": [
+        {
+          "id": "persistent-cache/a.md",
+          "locator": "heading:Immutable cache contract",
+          "excerpt": "An immutable cache preserves input state. Return a complete new cache and retain the unused region.",
+          "reason": "Explains persistent-cache and its correctness or implementation constraint."
+        },
+        {
+          "id": "persistent-cache/b.md",
+          "locator": "heading:Immutable cache boundaries",
+          "excerpt": "An immutable cache update must preserve input state and boundary values. Check the entire result, not only the active tile.",
+          "reason": "Explains persistent-cache and its correctness or implementation constraint."
+        }
+      ]
+    },
+    {
+      "id": "persistent-cache-intent",
+      "query": "cache 缓存 preserve input state",
+      "kind": "intent",
+      "language": "zh/mixed",
+      "route": "algorithm",
+      "family": "persistent-cache",
+      "split": "dev",
+      "qrels": [
+        {
+          "id": "persistent-cache/a.md",
+          "locator": "heading:Immutable cache contract",
+          "excerpt": "An immutable cache preserves input state. Return a complete new cache and retain the unused region.",
+          "reason": "Explains persistent-cache and its correctness or implementation constraint."
+        },
+        {
+          "id": "persistent-cache/b.md",
+          "locator": "heading:Immutable cache boundaries",
+          "excerpt": "An immutable cache update must preserve input state and boundary values. Check the entire result, not only the active tile.",
+          "reason": "Explains persistent-cache and its correctness or implementation constraint."
+        }
+      ]
+    },
+    {
+      "id": "layout-strides-literal",
+      "query": "strided layout",
+      "kind": "literal",
+      "language": "en",
+      "route": "implementation",
+      "family": "layout-strides",
+      "split": "holdout",
+      "qrels": [
+        {
+          "id": "layout-strides/a.md",
+          "locator": "heading:Strided layout transpose",
+          "excerpt": "A strided layout may require a transpose before a vector load. Check strides and tile boundaries; no device-wide speed claim follows.",
+          "reason": "Explains layout-strides and its correctness or implementation constraint."
+        },
+        {
+          "id": "layout-strides/b.md",
+          "locator": "heading:Strided layout boundaries",
+          "excerpt": "A strided layout with nonunit strides needs explicit transpose indexing. Validate the last partial tile independently.",
+          "reason": "Explains layout-strides and its correctness or implementation constraint."
+        }
+      ]
+    },
+    {
+      "id": "layout-strides-intent",
+      "query": "layout transpose strides",
+      "kind": "intent",
+      "language": "en",
+      "route": "implementation",
+      "family": "layout-strides",
+      "split": "holdout",
+      "qrels": [
+        {
+          "id": "layout-strides/a.md",
+          "locator": "heading:Strided layout transpose",
+          "excerpt": "A strided layout may require a transpose before a vector load. Check strides and tile boundaries; no device-wide speed claim follows.",
+          "reason": "Explains layout-strides and its correctness or implementation constraint."
+        },
+        {
+          "id": "layout-strides/b.md",
+          "locator": "heading:Strided layout boundaries",
+          "excerpt": "A strided layout with nonunit strides needs explicit transpose indexing. Validate the last partial tile independently.",
+          "reason": "Explains layout-strides and its correctness or implementation constraint."
+        }
+      ]
+    },
+    {
+      "id": "fusion-materialization-literal",
+      "query": "fusion boundary",
+      "kind": "literal",
+      "language": "en",
+      "route": "implementation",
+      "family": "fusion-materialization",
+      "split": "holdout",
+      "qrels": [
+        {
+          "id": "fusion-materialization/a.md",
+          "locator": "heading:Fusion boundary buffers",
+          "excerpt": "A fusion boundary can materialize an intermediate buffer. A fused consumer may avoid materialization at the cost of live values.",
+          "reason": "Explains fusion-materialization and its correctness or implementation constraint."
+        },
+        {
+          "id": "fusion-materialization/b.md",
+          "locator": "heading:Fusion boundary tradeoffs",
+          "excerpt": "A fusion boundary separates producer and consumer. Inspect materialization and compare the fused computation under identical inputs.",
+          "reason": "Explains fusion-materialization and its correctness or implementation constraint."
+        }
+      ]
+    },
+    {
+      "id": "fusion-materialization-intent",
+      "query": "boundary materialization fused consumer",
+      "kind": "intent",
+      "language": "en",
+      "route": "implementation",
+      "family": "fusion-materialization",
+      "split": "holdout",
+      "qrels": [
+        {
+          "id": "fusion-materialization/a.md",
+          "locator": "heading:Fusion boundary buffers",
+          "excerpt": "A fusion boundary can materialize an intermediate buffer. A fused consumer may avoid materialization at the cost of live values.",
+          "reason": "Explains fusion-materialization and its correctness or implementation constraint."
+        },
+        {
+          "id": "fusion-materialization/b.md",
+          "locator": "heading:Fusion boundary tradeoffs",
+          "excerpt": "A fusion boundary separates producer and consumer. Inspect materialization and compare the fused computation under identical inputs.",
+          "reason": "Explains fusion-materialization and its correctness or implementation constraint."
+        }
+      ]
+    },
+    {
+      "id": "hierarchical-tree-literal",
+      "query": "hierarchical reduction",
+      "kind": "literal",
+      "language": "en",
+      "route": "algorithm",
+      "family": "hierarchical-tree",
+      "split": "holdout",
+      "qrels": [
+        {
+          "id": "hierarchical-tree/a.md",
+          "locator": "heading:Hierarchical reduction tree",
+          "excerpt": "A hierarchical reduction combines disjoint block states in a tree. Associativity in exact arithmetic does not settle rounding.",
+          "reason": "Explains hierarchical-tree and its correctness or implementation constraint."
+        },
+        {
+          "id": "hierarchical-tree/b.md",
+          "locator": "heading:Hierarchical reduction identity",
+          "excerpt": "A hierarchical reduction needs an identity for empty blocks. Prove the tree merge preserves the reduction state before timing it.",
+          "reason": "Explains hierarchical-tree and its correctness or implementation constraint."
+        }
+      ]
+    },
+    {
+      "id": "hierarchical-tree-intent",
+      "query": "分块 归约 reduction tree",
+      "kind": "intent",
+      "language": "zh/mixed",
+      "route": "algorithm",
+      "family": "hierarchical-tree",
+      "split": "holdout",
+      "qrels": [
+        {
+          "id": "hierarchical-tree/a.md",
+          "locator": "heading:Hierarchical reduction tree",
+          "excerpt": "A hierarchical reduction combines disjoint block states in a tree. Associativity in exact arithmetic does not settle rounding.",
+          "reason": "Explains hierarchical-tree and its correctness or implementation constraint."
+        },
+        {
+          "id": "hierarchical-tree/b.md",
+          "locator": "heading:Hierarchical reduction identity",
+          "excerpt": "A hierarchical reduction needs an identity for empty blocks. Prove the tree merge preserves the reduction state before timing it.",
+          "reason": "Explains hierarchical-tree and its correctness or implementation constraint."
+        }
+      ]
+    },
+    {
+      "id": "accumulation-precision-literal",
+      "query": "FP32 accumulation",
+      "kind": "literal",
+      "language": "en",
+      "route": "algorithm",
+      "family": "accumulation-precision",
+      "split": "holdout",
+      "qrels": [
+        {
+          "id": "accumulation-precision/a.md",
+          "locator": "heading:FP32 accumulation error",
+          "excerpt": "FP32 accumulation changes rounding relative to BF16 accumulation. Bound finite-precision error for the workload before comparing runtime.",
+          "reason": "Explains accumulation-precision and its correctness or implementation constraint."
+        },
+        {
+          "id": "accumulation-precision/b.md",
+          "locator": "heading:FP32 accumulation tolerance",
+          "excerpt": "FP32 accumulation needs a declared error tolerance. Mathematical equality is not bitwise equality after rounding.",
+          "reason": "Explains accumulation-precision and its correctness or implementation constraint."
+        }
+      ]
+    },
+    {
+      "id": "accumulation-precision-intent",
+      "query": "FP32 accumulation rounding 精度",
+      "kind": "intent",
+      "language": "zh/mixed",
+      "route": "algorithm",
+      "family": "accumulation-precision",
+      "split": "holdout",
+      "qrels": [
+        {
+          "id": "accumulation-precision/a.md",
+          "locator": "heading:FP32 accumulation error",
+          "excerpt": "FP32 accumulation changes rounding relative to BF16 accumulation. Bound finite-precision error for the workload before comparing runtime.",
+          "reason": "Explains accumulation-precision and its correctness or implementation constraint."
+        },
+        {
+          "id": "accumulation-precision/b.md",
+          "locator": "heading:FP32 accumulation tolerance",
+          "excerpt": "FP32 accumulation needs a declared error tolerance. Mathematical equality is not bitwise equality after rounding.",
+          "reason": "Explains accumulation-precision and its correctness or implementation constraint."
+        }
+      ]
+    },
+    {
+      "id": "n0",
+      "query": "quasar zephyr",
+      "kind": "negative",
+      "language": "en",
+      "route": "implementation",
+      "family": "negative-0",
+      "split": "dev",
+      "qrels": []
+    },
+    {
+      "id": "n1",
+      "query": "紫色云鲸",
+      "kind": "negative",
+      "language": "zh",
+      "route": "algorithm",
+      "family": "negative-1",
+      "split": "dev",
+      "qrels": []
+    },
+    {
+      "id": "n2",
+      "query": "neutrino violin",
+      "kind": "negative",
+      "language": "en",
+      "route": "implementation",
+      "family": "negative-2",
+      "split": "dev",
+      "qrels": []
+    },
+    {
+      "id": "n3",
+      "query": "琥珀星港",
+      "kind": "negative",
+      "language": "zh",
+      "route": "algorithm",
+      "family": "negative-3",
+      "split": "dev",
+      "qrels": []
+    },
+    {
+      "id": "n4",
+      "query": "marmalade penguin",
+      "kind": "negative",
+      "language": "en",
+      "route": "implementation",
+      "family": "negative-4",
+      "split": "holdout",
+      "qrels": []
+    },
+    {
+      "id": "n5",
+      "query": "量子猫咪",
+      "kind": "negative",
+      "language": "zh",
+      "route": "algorithm",
+      "family": "negative-5",
+      "split": "holdout",
+      "qrels": []
+    },
+    {
+      "id": "n6",
+      "query": "xylophone nebula",
+      "kind": "negative",
+      "language": "en",
+      "route": "implementation",
+      "family": "negative-6",
+      "split": "holdout",
+      "qrels": []
+    },
+    {
+      "id": "n7",
+      "query": "陶瓷月兔",
+      "kind": "negative",
+      "language": "zh",
+      "route": "algorithm",
+      "family": "negative-7",
+      "split": "holdout",
+      "qrels": []
+    }
+  ],
+  "batches": [
+    {
+      "id": "dev-routes",
+      "queries": [
+        "双缓冲 overlap DMA stages",
+        "寄存器溢出 shorten live ranges",
+        "在线归一化 merge attention blocks",
+        "cache 缓存 preserve input state"
+      ],
+      "max_reads": 8,
+      "relevant_ids": [
+        "dma-staging/a.md",
+        "dma-staging/b.md",
+        "register-lifetime/a.md",
+        "register-lifetime/b.md",
+        "streaming-normalizer/a.md",
+        "streaming-normalizer/b.md",
+        "persistent-cache/a.md",
+        "persistent-cache/b.md"
+      ]
+    },
+    {
+      "id": "holdout-routes",
+      "queries": [
+        "layout transpose strides",
+        "boundary materialization fused consumer",
+        "分块 归约 reduction tree",
+        "FP32 accumulation rounding 精度"
+      ],
+      "max_reads": 8,
+      "relevant_ids": [
+        "layout-strides/a.md",
+        "layout-strides/b.md",
+        "fusion-materialization/a.md",
+        "fusion-materialization/b.md",
+        "hierarchical-tree/a.md",
+        "hierarchical-tree/b.md",
+        "accumulation-precision/a.md",
+        "accumulation-precision/b.md"
+      ]
+    }
+  ],
+  "manifest_sha256": "9b7ed7267b80b575aa410c05f867a3cca91fe21293d17695cc6aeb181ecca488"
+}

@@ -39,13 +39,16 @@ def _next(store, batch):
 
 
 async def begin_design_round(store, knowledge, task_id, context_id, round_id, assessments, *,
-                             parents=None, knowledge_refs=None, preparation_id=None):
+                             parents=None, knowledge_refs=None, preparation_id=None, diagnostics=None):
     return await _begin_inputs(store, knowledge, task_id, context_id, round_id, assessments,
-                               parents=parents, knowledge_refs=knowledge_refs, preparation_id=preparation_id)
+                               parents=parents, knowledge_refs=knowledge_refs, preparation_id=preparation_id,
+                               diagnostics=diagnostics)
 
 
 async def _begin_inputs(store, knowledge, task_id, context_id, round_id, assessments, *,
-                        parents=None, knowledge_refs=None, offline=False, preparation_id=None):
+                        parents=None, knowledge_refs=None, offline=False, preparation_id=None, diagnostics=None):
+    require(diagnostics is None or type(diagnostics) is dict, 'Diagnostics must be an explicit route mapping')
+    diagnostics = diagnostics or {}
     require(type(assessments) is dict and assessments, 'Every strategy needs an assessment')
     require(parents is None or type(parents) is dict, 'Parents must be a mapping')
     require(knowledge_refs is None or type(knowledge_refs) is dict, 'Knowledge pins must be per route')
@@ -57,6 +60,8 @@ async def _begin_inputs(store, knowledge, task_id, context_id, round_id, assessm
                    parents=parents, knowledge_refs=knowledge_refs)
     if preparation_id is not None:
         request['preparation_id'] = preparation_id
+    if diagnostics:
+        request['diagnostics'] = diagnostics
     fingerprint = _digest(request)
     with WorkflowJournal(store, task_id).lock():
         old = _get_optional(store, rid)
@@ -75,7 +80,8 @@ async def _begin_inputs(store, knowledge, task_id, context_id, round_id, assessm
         view = MemoryReader(store).open_snapshot(snapshot['id'], page_size=max(100, snapshot['record_count']))
         cards = {card['strategy_id']: card for card in view.status_cards(context_id)}
         require(set(assessments) == set(cards), 'Assessment must cover every strategy in the snapshot')
-        require(set(parents) <= set(cards) and set(knowledge_refs) <= set(cards), 'Input mapping names unknown strategies')
+        require(set(parents) <= set(cards) and set(knowledge_refs) <= set(cards) and set(diagnostics) <= set(cards),
+                'Input mapping names unknown strategies')
         page = store.snapshot_page(snapshot['id'], limit=snapshot['record_count'])
         records = {record.id: record for record in page['records']}
         for sid, assessment in assessments.items():
@@ -116,6 +122,16 @@ async def _begin_inputs(store, knowledge, task_id, context_id, round_id, assessm
             run = runs[-1] if runs else None
             profiles = [r.id for r in page['records'] if type(r).__name__ == 'ProfileBundle' and run and r.run_id == run.id]
             benchmarks = [r.id for r in page['records'] if type(r).__name__ == 'EvaluationBundle' and run and r.run_id == run.id]
+            if sid in diagnostics:
+                from .diagnostics import read_diagnostic
+                diagnostic = read_diagnostic(store, diagnostics[sid], snapshot_id=snapshot['id'])
+                binding = diagnostic['binding']
+                require(binding['parent_id'] == parent.id and binding['context_id'] == context_id,
+                        'Diagnostic differs from selected design parent/Context')
+                run = records[binding['run_id']] if binding['run_id'] else None
+                profiles = diagnostic['runtime']['profile_ids']
+                evaluation_id = diagnostic['runtime']['evaluation_id']
+                benchmarks = [evaluation_id] if evaluation_id else []
             pins = knowledge_refs.get(sid, [])
             require(type(pins) is list, 'Route Knowledge pins must be an array')
             for pin in pins:
@@ -125,6 +141,8 @@ async def _begin_inputs(store, knowledge, task_id, context_id, round_id, assessm
                     captured[pin['method_id']] = {'pin': pin}
             environment = {'analysis_host': 'fresh conversation context', 'design_round_id': round_id,
                            'design_batch_id': rid}
+            if sid in diagnostics:
+                environment['baseline_diagnostic'] = {'schema_version': 1, 'bundle_id': diagnostics[sid]}
             if offline:
                 environment.update(analysis_phase='offline_preparation', preparation_id=rid)
             elif preparation_id is not None:
@@ -140,6 +158,7 @@ async def _begin_inputs(store, knowledge, task_id, context_id, round_id, assessm
                         'profile_ids': profiles, 'benchmark_ids': benchmarks}], 'knowledge': pins,
                     'environment': environment, 'tool_versions': {'workflow_design': '1', 'input_manifest': '2',
                                                                   'route_progress': '1',
+                                                                  **({'baseline_diagnostic': '1'} if sid in diagnostics else {}),
                                                                   **({'runtime_delta': '1'} if preparation_id is not None else {})}})
                 manifest = await capture_inputs(store, knowledge, request)
             except (OSError, ValueError) as error:

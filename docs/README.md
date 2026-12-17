@@ -1,15 +1,21 @@
 # RSI-Kernel-Agent 文档索引
 
-**更新：2026-11-23。** 已根据当前代码与知识库整理[系统架构与组织调度](../knowledge-site/content/学习方法/rsi-kernel-agent.md)及[同事详解版](rsi-kernel-agent-current-architecture-2026-11-23.md)。同事版包含背景、术语、六步流程、模块职责、数据、预算、恢复和完整示例，可单独发送 Markdown。
+**导航更新于 2026-12-17。** 参见[当前状态](status.md)、[开发指南](development.md)和[系统概览](repository-overview-2026-12-07.md)。
 
-当前代码已有共享路线进展、完整指标历史、按需证据、同源 CPU 门禁、Runtime 差量复核和连续 Run 路径。历史真实 P3.5 两轮的系统闭环结论仍为 **PASS_WITH_LIMITATIONS**，稳定端到端性能为 **NOT_CONFIRMED**；新三轮 TPU 优化尚无完成证据。11 月 23 日保存的核查显示，旧准备/检查、Runtime 协议与辅助测量入口仍有集成缺口，不能把软件接口存在写成实验已可直接续跑。
+历史 P3.5 两轮的系统闭环结论仍为 **PASS_WITH_LIMITATIONS**，稳定端到端性能为 **NOT_CONFIRMED**。后续 Method1 实验的执行入口、离线验证和恢复步骤见[单轮 TPU 指南](tpu-method1.md)。原始实验数据和本机复盘报告单独保存。
 
-11 月 20 日保存的根级 666 项、辅助 383 项及 A/B/D CPU 9/9 结果属于对应冻结版本；后续 helper 修改与 11 月 23 日定向验证应按各自记录解读。具体当前停点见[进度核查](../.artifacts/progress-review-20261123/progress-report.md)，实现沿革见[六步流程记录](phase3/next-stage-completion-2026-11-16.md#2026-11-20-六步闭环实现与验证)。本次架构文档更新未重新执行实验测试或硬件。
+个人知识主文和 `.artifacts/progress-review-20261123/progress-report.md` 不随当前源码副本发布；公共入口不再依赖它们。11 月 20 日冻结测试与后续增量按[六步流程时间线](phase3/next-stage-completion-2026-11-16.md#2026-11-20-六步闭环实现与验证)各自日期和源码身份解读，不作为本机实时状态。
 
 ## 先读这里
 
 | 文档 | 用途 |
 | --- | --- |
+| [当前状态与验证边界](status.md) | 当前源码状态、本地检查与历史硬件结论分开阅读 |
+| [本地开发与验证](development.md) | 安装、依赖、CLI 和统一测试入口 |
+| [基线诊断](baseline-diagnostics.md) · [离线研究与数学审查](offline-research.md) | 诊断、检索、研究草稿与数值审查 |
+| [四个 Kernel 的执行前合同](four-kernel-contract-audit-2026-12-09.md) · [Method1 执行与恢复](tpu-method1.md) | 输入范围、验证条件、离线封包和提交恢复 |
+| [Flex接口修复](flex-registry-fix-2026-12-09.md) | 参考配置绑定、trace输入一致性、红绿回归与设备验证边界 |
+| [系统与目录整体梳理（2026-12-07）](repository-overview-2026-12-07.md) | 当前副本的系统职责、结构盘点与工程问题 |
 | [系统架构与组织调度（同事详解版，2026-11-23）](rsi-kernel-agent-current-architecture-2026-11-23.md) | 可单独发送的完整说明：背景、六步流程、模块职责、数据与恢复、示例及当前限制 |
 | [离线准备与正式执行衔接](superpowers/plans/2026-11-17-runtime10-execution-handoff.md#offline-preparation-before-allocation) | 无活动 TPU 的独立研究/候选封存、CPU 检查范围、真实 Context 复核与串行执行入口 |
 | [续作与真实验证记录](phase3/next-stage-completion-2026-11-16.md) | 后续 Runtime 准入与中断，不把准入当成优化反馈 |
@@ -57,7 +63,7 @@
 - **历史知识**：[project2 恢复](phase3/phase3-project2-history.md)、[Decode](phase3/mla-decode-history.md)、[Forward](phase3/mla-forward-history.md)、[优化方法](phase3/optimization-methods.md)、[失败实验](phase3/failed-experiments.md)。
 - **实施计划**：[Phase 3 原计划](phase3/phase3-implementation-plan.md)、[2A](superpowers/plans/2026-11-11-phase2a-core-foundation.md)、[2B](superpowers/plans/2026-11-11-phase2b-knowledge-memory.md)、[2C](superpowers/plans/2026-11-11-phase2c-profiler-analyzer.md)、[2D+](superpowers/plans/2026-11-11-phase2d-workflow-controller.md)、[P3.5](superpowers/plans/2026-11-13-phase3-p35-validation.md)、[B2 Memory](superpowers/plans/2026-11-14-p35-b2-final-memory.md)、[最终验收](superpowers/plans/2026-11-16-p35-final-acceptance.md)。
 
-## 本次清理
+## 历史文档清理（2026-11-23）
 
 删除了 `knowledge-site/manifests/phase2c-2026-11-11/progress-report.md` 和 `knowledge-site/manifests/phase2d-2026-11-11/progress.md` 两份冗余进度摘要；其内容由上表对应的正式报告与审查记录保存。旧 `changes.json`、`links.json` 及一次性生成脚本中的路径属于历史记录，保持原样。
 

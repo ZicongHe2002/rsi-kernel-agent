@@ -1,0 +1,45 @@
+V=read(D/'controller-variants.json')
+LEADERS={k:V[k]['rows'][0]['parent'] for k in YAMLS}
+
+def variants():
+    assert sha(D/'controller-variants.json')==PROOF
+    old=read(A/'round.json');orig={c['id']:c for c in old['candidates']}
+    for k in YAMLS:
+        base=old['fixture_candidates'][k];yield base,base,None,{}
+        v=V[k];assert sha(C/v['study_file'])==v['study_hash'] and v['review']['coverage']['complete']
+        assert v['eligibility']=='cpu_preflight_only' and ''.join(r['arm'] for r in v['rows'])=='ABCBA'
+        for r in v['rows']:
+            pid=r['parent'];p=orig[pid];assert pid==LEADERS[k] and p['kernel']==k
+            vals=orig[base]['config']['tiling'];delta={key:value for key,value in p['config']['tiling'].items() if vals[key]!=value}
+            src=None if r['arm']=='A' else 'sources/'+r['id'].removesuffix('-repeat')
+            yield pid,r['id'],src,delta
+
+def materialize(old):
+    orig={c['id']:c for c in old['candidates']}
+    shutil.copytree(A/'fixtures',B/'fixtures',dirs_exist_ok=True)
+    for pid,cid,src,delta in variants():
+        p=orig[pid];k=p['kernel'];folder=p['source_root']
+        if cid.endswith('-repeat'):continue
+        target=B/(src or folder);shutil.copytree(A/folder,target,dirs_exist_ok=True)
+        if src:
+            arm=next(r['arm'] for r in V[k]['rows'] if r['id']==cid)
+            shutil.copyfile(D/'overlays'/arm/(k+'.py'),target/'pallas_kernels/kernels'/(k+'.py'))
+
+def check_design(spec,locks):
+    assert sha(A/'round.json')==FIXED and sha(A/'payload-manifest.json')==PARENT_SHA
+    old=read(A/'round.json');orig={c['id']:c for c in old['candidates']}
+    job=read(C/A.parents[1].name/'state/submission.json')['job_id']
+    assert spec==dict(old,round_id=D.name,parent_job_id=job,candidates=spec['candidates'])
+    assert len(spec['candidates'])==18 and len(m.execution_order(spec))==33
+    for c,(pid,cid,src,delta) in zip(spec['candidates'],variants(),strict=True):
+        p=orig[pid];expected=copy.deepcopy(p);k=p['kernel'];path=f'pallas_kernels/kernels/{k}.py'
+        if cid!=pid:expected.update(id=cid,method_label=cid.replace('-',' '))
+        if not p['baseline']:
+            r=next(r for r in V[k]['rows'] if r['id']==cid)
+            assert V[k]['parent_job']==job and p['source_files'][path]==V[k]['source_refs']['A']
+            expected['source_files'][path]=r['source_sha256']
+        if src:expected.update(source_root=src)
+        assert c==expected and c['source_files']==hashes(B/c['source_root'])
+        assert locks[k]['expected_deltas'][cid]==delta
+        m.check_yaml_lock(c,read(B/'fixtures'/k/'fixture.json'),locks[k])
+    assert hashes(B/'fixtures')==read(C/'round-05/fixture-hashes.json')

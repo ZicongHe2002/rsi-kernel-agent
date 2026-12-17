@@ -14,10 +14,13 @@ TOOL_HELP = {
     'reference':'{ref}: one immutable input reference including values and availability',
     'profile':'{strategy_id,profile_id}: normalize saved legacy parser artifact for this route',
     'candidate_evidence':'{candidate_id,section,run_id?}: frozen source, benchmark, profile or failure details; historical references only',
-    'calculate':'{model,inputs,evidence_refs,assumptions}: compute_memory, tile, live_memory, pipeline',
+    'calculate':'{model,inputs,evidence_refs,assumptions}: compute_memory, tile, live_memory, pipeline, attention',
     'capture_request':'{strategy_id,kind,reason,refs,phase}: register only; phase next_input_preparation or post_design_diagnostic',
     'skill':'{name}: inspect an explicitly supplied existing skill, with its digest',
 }
+
+
+DIAGNOSTIC_HELP = {'diagnostic': '{strategy_id,section,record_id?}: frozen summary/cost/llo/comparison; never compile or execute'}
 
 
 class AnalysisTools:
@@ -178,9 +181,42 @@ class AnalysisTools:
         return {**result, key: rows, 'availability': availability,
                 'reason': None if availability == 'available' else run['failure_reason'] or 'No complete verified saved ' + arguments['section']}
 
+    def help(self):
+        versions = self.manifest.get('request', {}).get('tool_versions', {})
+        return {**TOOL_HELP, **(DIAGNOSTIC_HELP if versions.get('baseline_diagnostic') == '1' else {}),
+                **({'research': '{strategy_id,section,ref?}: pinned summary/retrieval/source/review; no search or execution'}
+                   if versions.get('offline_research') == '1' else {})}
+
     def call(self, name, arguments):
-        require(name in TOOL_HELP and type(arguments) is dict, 'Unknown tool or arguments')
+        require(name in self.help() and type(arguments) is dict, 'Unknown tool or arguments')
         m, a = self.manifest, arguments
+        if name == 'research':
+            fields(a, 'strategy_id section' + (' ref' if 'ref' in a else ''))
+            sid, section = a['strategy_id'], a['section']
+            require(sid in m['strategies'] and section in ('summary', 'retrieval', 'source', 'review'), 'Invalid research section')
+            if section in ('summary', 'retrieval'):
+                require('ref' not in a, 'Research summary does not take a ref')
+                key = ('research:' if section == 'summary' else 'research-retrieval:') + sid
+            else:
+                key = a.get('ref')
+                require(type(key) is str and key.startswith('research-' + section + ':' + sid + ':'), 'Unpinned research reference')
+            require(key in m['references'] and m['references'][key].get('strategy_id') == sid,
+                    'Research reference outside route')
+            return detached(m['references'][key]['value'])
+        if name == 'diagnostic':
+            fields(a, 'strategy_id section' + (' record_id' if 'record_id' in a else ''))
+            require(a['strategy_id'] in m['strategies'], 'Unknown diagnostic strategy')
+            sid, section = a['strategy_id'], a['section']
+            if section == 'summary':
+                require('record_id' not in a, 'Summary does not take a record ID')
+                key = 'diagnostic:' + sid
+            else:
+                require(section in ('cost', 'llo', 'comparison') and type(a.get('record_id')) is str,
+                        'Diagnostic section requires a pinned record ID')
+                key = {'cost': 'cost:', 'llo': 'llo:', 'comparison': 'llo-diff:'}[section] + sid + ':' + a['record_id']
+            require(key in m['references'] and m['references'][key].get('strategy_id') == sid,
+                    'Diagnostic is outside the frozen route')
+            return detached(m['references'][key]['value'])
         if name == 'candidate_evidence':
             return self.candidate_evidence(a)
         if name in ('source','history'):

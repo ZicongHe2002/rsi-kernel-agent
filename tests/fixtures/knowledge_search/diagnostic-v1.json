@@ -1,0 +1,384 @@
+{
+  "schema_version": 1,
+  "name": "diagnostic-v1",
+  "scope": "synthetic proxy, not personal-library statistics",
+  "annotation": "Agent-authored before implementation; not human-reviewed; no adaptive holdout tuning.",
+  "provenance": {
+    "path": ".artifacts/workflow-module-audit-2026-12-07/synthetic-corpus-and-qrels.json",
+    "sha256": "3e8fe824f6386ce56a9504fadfe57c06240186a69c7c15b570e335438c3efb15",
+    "conversion": "Original text to explicit UTF-8 LF bytes; old qrels retained."
+  },
+  "notes": [
+    {
+      "id": "methods/dma.md",
+      "family": "dma",
+      "split": "diagnostic",
+      "mtime": 1700000000,
+      "bytes_b64": "IyBUUFUgdHJhbnNmZXIgcGlwZWxpbmUKCiMjIERvdWJsZSBidWZmZXJpbmcKVXNlIGRvdWJsZSBidWZmZXJpbmcgZm9yIGluZGVwZW5kZW50IGxvYWRzLiBETUEgc3RhcnRzIGJlZm9yZSBjb21wdXRlOyB3YWl0IGJlZm9yZSBjb25zdW1pbmcgdGhlIG5leHQgdGlsZS4gT3ZlcmxhcCB0cmFuc2ZlciBhbmQgY29tcHV0ZSwgd2hpbGUgYWNjb3VudGluZyBmb3IgYWRkaXRpb25hbCBWTUVNIGFuZCBzZW1hcGhvcmUgb3duZXJzaGlwLgo=",
+      "sha256": "ccb202f7c1b6bffce48714b9cc784cc5063e59b0acd6c100aeab288d98fbc6e6"
+    },
+    {
+      "id": "methods/softmax.md",
+      "family": "softmax",
+      "split": "diagnostic",
+      "mtime": 1700000001,
+      "bytes_b64": "IyBTdGFibGUgYXR0ZW50aW9uIHJlZHVjdGlvbgoKIyMgT25saW5lIHNvZnRtYXgKQW4gb25saW5lIHNvZnRtYXggc3RvcmVzIGEgcnVubmluZyBtYXhpbXVtLCBub3JtYWxpemVyIGFuZCB3ZWlnaHRlZCBzdW0uIFJlc2NhbGUgcGFydGlhbCBzdGF0ZXMgYmVmb3JlIG1lcmdpbmcgZGlzam9pbnQgYmxvY2tzLiBFbXB0eSBtYXNrZWQgYmxvY2tzIHJlcXVpcmUgZXhwbGljaXQgaGFuZGxpbmcuCg==",
+      "sha256": "b48f8b5a90bc880a22369a9a3024bcf09ee08aa18ceff9dfa4f6ae171115d6ed"
+    },
+    {
+      "id": "methods/spill.md",
+      "family": "spill",
+      "split": "diagnostic",
+      "mtime": 1700000002,
+      "bytes_b64": "IyBMaXZlIHJhbmdlcwoKIyMgUmVnaXN0ZXIgc3BpbGxpbmcKUmVkdWNlIHJlZ2lzdGVyIHNwaWxsaW5nIGJ5IHNob3J0ZW5pbmcgbGl2ZSByYW5nZXMgb3IgcmVkdWNpbmcgYSB0aWxlLiBMb3dlciBzcGlsbCBjb3VudHMgYWxvbmUgYXJlIG5vdCBhIHJ1bnRpbWUgc3BlZWR1cCBjbGFpbS4K",
+      "sha256": "81fcbe7cabe4f9006a918ffe6e482724d77129f723b2a0ac7e28aa3ac0c1086d"
+    },
+    {
+      "id": "methods/baseline.md",
+      "family": "baseline",
+      "split": "diagnostic",
+      "mtime": 1700000003,
+      "bytes_b64": "IyBSZXBlYXRlZCBjb21wYXJpc29uCgojIyBQYWlyZWQgYmFzZWxpbmUKVXNlIHBhaXJlZCBiYXNlbGluZSBhbmQgY2FuZGlkYXRlIG1lYXN1cmVtZW50cyB3aXRoIHRoZSBzYW1lIHdvcmtsb2FkIGFuZCBwcm90b2NvbC4gRGV0ZWN0IGRyaWZ0IGFjcm9zcyBpbmRlcGVuZGVudGx5IHJlcGVhdGVkIHJ1bnMuCg==",
+      "sha256": "3adaa7cd4de63a860fb2bd363f73a2097201b48ae79910fcc404202dadb2c27f"
+    },
+    {
+      "id": "methods/cache.md",
+      "family": "cache",
+      "split": "diagnostic",
+      "mtime": 1700000004,
+      "bytes_b64": "IyDnvJPlrZjmraPnoa7mgKcKCiMjIOi+k+WFpeivreS5iQrnvJPlrZjkuI3og73ljp/lnLDkv67mlLnvvJvov5Tlm57lrozmlbQgY2FjaGXvvIzlubbmoKHpqozmnKrkvb/nlKjljLrln5/lkozovrnnlYzjgIIK",
+      "sha256": "b4c579ca6c1b948cb3e93edc8ebcad88c25f44ec81354ddec96cc777f9658d35"
+    },
+    {
+      "id": "methods/numerics.md",
+      "family": "numerics",
+      "split": "diagnostic",
+      "mtime": 1700000005,
+      "bytes_b64": "IyBOdW1lcmljYWwgZXF1aXZhbGVuY2UKCiMjIEJGMTYgYWNjdW11bGF0aW9uCkJGMTYgYWNjdW11bGF0aW9uIGFuZCBGUDMyIGFjY3VtdWxhdGlvbiBkaWZmZXIgaW4gZmluaXRlIHByZWNpc2lvbi4gTWF0aGVtYXRpY2FsIGVxdWl2YWxlbmNlIGRvZXMgbm90IGd1YXJhbnRlZSBpZGVudGljYWwgcm91bmRpbmcuCg==",
+      "sha256": "af3e5313c5a54eb550fc240d3d0effce1e65483f79b68352033372fbf65bcf2d"
+    },
+    {
+      "id": "noise/dma-admin-00.md",
+      "family": "dma",
+      "split": "diagnostic",
+      "mtime": 1700000006,
+      "bytes_b64": "IyBBZG1pbmlzdHJhdGl2ZSBub3RlCkRNQSBpcyBhIGxhYmVsIGluIHRoaXMgZmljdGlvbmFsIGludmVudG9yeS4gTm8ga2VybmVsIG9wdGltaXphdGlvbiBtZWNoYW5pc20gb3IgZGV2aWNlIGV4cGVyaW1lbnQgaXMgZGVzY3JpYmVkLgo=",
+      "sha256": "b617405e70b15e82c8851cc2fdb94165cf9a3410784e9bad71008a71dbf5986d"
+    },
+    {
+      "id": "noise/dma-admin-01.md",
+      "family": "dma",
+      "split": "diagnostic",
+      "mtime": 1700000007,
+      "bytes_b64": "IyBBZG1pbmlzdHJhdGl2ZSBub3RlCkRNQSBpcyBhIGxhYmVsIGluIHRoaXMgZmljdGlvbmFsIGludmVudG9yeS4gTm8ga2VybmVsIG9wdGltaXphdGlvbiBtZWNoYW5pc20gb3IgZGV2aWNlIGV4cGVyaW1lbnQgaXMgZGVzY3JpYmVkLgo=",
+      "sha256": "b617405e70b15e82c8851cc2fdb94165cf9a3410784e9bad71008a71dbf5986d"
+    },
+    {
+      "id": "noise/dma-admin-02.md",
+      "family": "dma",
+      "split": "diagnostic",
+      "mtime": 1700000008,
+      "bytes_b64": "IyBBZG1pbmlzdHJhdGl2ZSBub3RlCkRNQSBpcyBhIGxhYmVsIGluIHRoaXMgZmljdGlvbmFsIGludmVudG9yeS4gTm8ga2VybmVsIG9wdGltaXphdGlvbiBtZWNoYW5pc20gb3IgZGV2aWNlIGV4cGVyaW1lbnQgaXMgZGVzY3JpYmVkLgo=",
+      "sha256": "b617405e70b15e82c8851cc2fdb94165cf9a3410784e9bad71008a71dbf5986d"
+    },
+    {
+      "id": "noise/dma-admin-03.md",
+      "family": "dma",
+      "split": "diagnostic",
+      "mtime": 1700000009,
+      "bytes_b64": "IyBBZG1pbmlzdHJhdGl2ZSBub3RlCkRNQSBpcyBhIGxhYmVsIGluIHRoaXMgZmljdGlvbmFsIGludmVudG9yeS4gTm8ga2VybmVsIG9wdGltaXphdGlvbiBtZWNoYW5pc20gb3IgZGV2aWNlIGV4cGVyaW1lbnQgaXMgZGVzY3JpYmVkLgo=",
+      "sha256": "b617405e70b15e82c8851cc2fdb94165cf9a3410784e9bad71008a71dbf5986d"
+    },
+    {
+      "id": "noise/dma-admin-04.md",
+      "family": "dma",
+      "split": "diagnostic",
+      "mtime": 1700000010,
+      "bytes_b64": "IyBBZG1pbmlzdHJhdGl2ZSBub3RlCkRNQSBpcyBhIGxhYmVsIGluIHRoaXMgZmljdGlvbmFsIGludmVudG9yeS4gTm8ga2VybmVsIG9wdGltaXphdGlvbiBtZWNoYW5pc20gb3IgZGV2aWNlIGV4cGVyaW1lbnQgaXMgZGVzY3JpYmVkLgo=",
+      "sha256": "b617405e70b15e82c8851cc2fdb94165cf9a3410784e9bad71008a71dbf5986d"
+    },
+    {
+      "id": "noise/dma-admin-05.md",
+      "family": "dma",
+      "split": "diagnostic",
+      "mtime": 1700000011,
+      "bytes_b64": "IyBBZG1pbmlzdHJhdGl2ZSBub3RlCkRNQSBpcyBhIGxhYmVsIGluIHRoaXMgZmljdGlvbmFsIGludmVudG9yeS4gTm8ga2VybmVsIG9wdGltaXphdGlvbiBtZWNoYW5pc20gb3IgZGV2aWNlIGV4cGVyaW1lbnQgaXMgZGVzY3JpYmVkLgo=",
+      "sha256": "b617405e70b15e82c8851cc2fdb94165cf9a3410784e9bad71008a71dbf5986d"
+    },
+    {
+      "id": "noise/dma-admin-06.md",
+      "family": "dma",
+      "split": "diagnostic",
+      "mtime": 1700000012,
+      "bytes_b64": "IyBBZG1pbmlzdHJhdGl2ZSBub3RlCkRNQSBpcyBhIGxhYmVsIGluIHRoaXMgZmljdGlvbmFsIGludmVudG9yeS4gTm8ga2VybmVsIG9wdGltaXphdGlvbiBtZWNoYW5pc20gb3IgZGV2aWNlIGV4cGVyaW1lbnQgaXMgZGVzY3JpYmVkLgo=",
+      "sha256": "b617405e70b15e82c8851cc2fdb94165cf9a3410784e9bad71008a71dbf5986d"
+    },
+    {
+      "id": "noise/dma-admin-07.md",
+      "family": "dma",
+      "split": "diagnostic",
+      "mtime": 1700000013,
+      "bytes_b64": "IyBBZG1pbmlzdHJhdGl2ZSBub3RlCkRNQSBpcyBhIGxhYmVsIGluIHRoaXMgZmljdGlvbmFsIGludmVudG9yeS4gTm8ga2VybmVsIG9wdGltaXphdGlvbiBtZWNoYW5pc20gb3IgZGV2aWNlIGV4cGVyaW1lbnQgaXMgZGVzY3JpYmVkLgo=",
+      "sha256": "b617405e70b15e82c8851cc2fdb94165cf9a3410784e9bad71008a71dbf5986d"
+    },
+    {
+      "id": "noise/dma-admin-08.md",
+      "family": "dma",
+      "split": "diagnostic",
+      "mtime": 1700000014,
+      "bytes_b64": "IyBBZG1pbmlzdHJhdGl2ZSBub3RlCkRNQSBpcyBhIGxhYmVsIGluIHRoaXMgZmljdGlvbmFsIGludmVudG9yeS4gTm8ga2VybmVsIG9wdGltaXphdGlvbiBtZWNoYW5pc20gb3IgZGV2aWNlIGV4cGVyaW1lbnQgaXMgZGVzY3JpYmVkLgo=",
+      "sha256": "b617405e70b15e82c8851cc2fdb94165cf9a3410784e9bad71008a71dbf5986d"
+    },
+    {
+      "id": "noise/dma-admin-09.md",
+      "family": "dma",
+      "split": "diagnostic",
+      "mtime": 1700000015,
+      "bytes_b64": "IyBBZG1pbmlzdHJhdGl2ZSBub3RlCkRNQSBpcyBhIGxhYmVsIGluIHRoaXMgZmljdGlvbmFsIGludmVudG9yeS4gTm8ga2VybmVsIG9wdGltaXphdGlvbiBtZWNoYW5pc20gb3IgZGV2aWNlIGV4cGVyaW1lbnQgaXMgZGVzY3JpYmVkLgo=",
+      "sha256": "b617405e70b15e82c8851cc2fdb94165cf9a3410784e9bad71008a71dbf5986d"
+    }
+  ],
+  "queries": [
+    {
+      "id": "d00",
+      "query": "double buffering",
+      "kind": "literal",
+      "language": "en",
+      "route": "implementation",
+      "family": "dma",
+      "split": "diagnostic",
+      "qrels": [
+        {
+          "id": "methods/dma.md",
+          "locator": "heading:Double buffering",
+          "excerpt": "Use double buffering for independent loads. DMA starts before compute; wait before consuming the next tile. Overlap transfer and compute, while accounting for additional VMEM and semaphore ownership.",
+          "reason": "Original diagnostic relevant_id, with its mechanism section retained."
+        }
+      ]
+    },
+    {
+      "id": "d01",
+      "query": "online softmax",
+      "kind": "literal",
+      "language": "en",
+      "route": "algorithm",
+      "family": "softmax",
+      "split": "diagnostic",
+      "qrels": [
+        {
+          "id": "methods/softmax.md",
+          "locator": "heading:Online softmax",
+          "excerpt": "An online softmax stores a running maximum, normalizer and weighted sum. Rescale partial states before merging disjoint blocks. Empty masked blocks require explicit handling.",
+          "reason": "Original diagnostic relevant_id, with its mechanism section retained."
+        }
+      ]
+    },
+    {
+      "id": "d02",
+      "query": "register spilling",
+      "kind": "literal",
+      "language": "en",
+      "route": "implementation",
+      "family": "spill",
+      "split": "diagnostic",
+      "qrels": [
+        {
+          "id": "methods/spill.md",
+          "locator": "heading:Register spilling",
+          "excerpt": "Reduce register spilling by shortening live ranges or reducing a tile. Lower spill counts alone are not a runtime speedup claim.",
+          "reason": "Original diagnostic relevant_id, with its mechanism section retained."
+        }
+      ]
+    },
+    {
+      "id": "d03",
+      "query": "paired baseline",
+      "kind": "literal",
+      "language": "en",
+      "route": "implementation",
+      "family": "baseline",
+      "split": "diagnostic",
+      "qrels": [
+        {
+          "id": "methods/baseline.md",
+          "locator": "heading:Paired baseline",
+          "excerpt": "Use paired baseline and candidate measurements with the same workload and protocol. Detect drift across independently repeated runs.",
+          "reason": "Original diagnostic relevant_id, with its mechanism section retained."
+        }
+      ]
+    },
+    {
+      "id": "d04",
+      "query": "缓存不能原地修改",
+      "kind": "literal",
+      "language": "zh/mixed",
+      "route": "algorithm",
+      "family": "cache",
+      "split": "diagnostic",
+      "qrels": [
+        {
+          "id": "methods/cache.md",
+          "locator": "heading:输入语义",
+          "excerpt": "缓存不能原地修改；返回完整 cache，并校验未使用区域和边界。",
+          "reason": "Original diagnostic relevant_id, with its mechanism section retained."
+        }
+      ]
+    },
+    {
+      "id": "d05",
+      "query": "BF16 accumulation",
+      "kind": "literal",
+      "language": "en",
+      "route": "algorithm",
+      "family": "numerics",
+      "split": "diagnostic",
+      "qrels": [
+        {
+          "id": "methods/numerics.md",
+          "locator": "heading:BF16 accumulation",
+          "excerpt": "BF16 accumulation and FP32 accumulation differ in finite precision. Mathematical equivalence does not guarantee identical rounding.",
+          "reason": "Original diagnostic relevant_id, with its mechanism section retained."
+        }
+      ]
+    },
+    {
+      "id": "d06",
+      "query": "双缓冲隐藏搬运延迟",
+      "kind": "intent",
+      "language": "zh/mixed",
+      "route": "implementation",
+      "family": "dma",
+      "split": "diagnostic",
+      "qrels": [
+        {
+          "id": "methods/dma.md",
+          "locator": "heading:Double buffering",
+          "excerpt": "Use double buffering for independent loads. DMA starts before compute; wait before consuming the next tile. Overlap transfer and compute, while accounting for additional VMEM and semaphore ownership.",
+          "reason": "Original diagnostic relevant_id, with its mechanism section retained."
+        }
+      ]
+    },
+    {
+      "id": "d07",
+      "query": "TPU DMA overlap",
+      "kind": "intent",
+      "language": "en",
+      "route": "implementation",
+      "family": "dma",
+      "split": "diagnostic",
+      "qrels": [
+        {
+          "id": "methods/dma.md",
+          "locator": "heading:Double buffering",
+          "excerpt": "Use double buffering for independent loads. DMA starts before compute; wait before consuming the next tile. Overlap transfer and compute, while accounting for additional VMEM and semaphore ownership.",
+          "reason": "Original diagnostic relevant_id, with its mechanism section retained."
+        }
+      ]
+    },
+    {
+      "id": "d08",
+      "query": "注意力分块归约",
+      "kind": "intent",
+      "language": "zh/mixed",
+      "route": "algorithm",
+      "family": "softmax",
+      "split": "diagnostic",
+      "qrels": [
+        {
+          "id": "methods/softmax.md",
+          "locator": "heading:Online softmax",
+          "excerpt": "An online softmax stores a running maximum, normalizer and weighted sum. Rescale partial states before merging disjoint blocks. Empty masked blocks require explicit handling.",
+          "reason": "Original diagnostic relevant_id, with its mechanism section retained."
+        }
+      ]
+    },
+    {
+      "id": "d09",
+      "query": "softmax streaming merge",
+      "kind": "intent",
+      "language": "en",
+      "route": "algorithm",
+      "family": "softmax",
+      "split": "diagnostic",
+      "qrels": [
+        {
+          "id": "methods/softmax.md",
+          "locator": "heading:Online softmax",
+          "excerpt": "An online softmax stores a running maximum, normalizer and weighted sum. Rescale partial states before merging disjoint blocks. Empty masked blocks require explicit handling.",
+          "reason": "Original diagnostic relevant_id, with its mechanism section retained."
+        }
+      ]
+    },
+    {
+      "id": "d10",
+      "query": "减少寄存器溢出",
+      "kind": "intent",
+      "language": "zh/mixed",
+      "route": "implementation",
+      "family": "spill",
+      "split": "diagnostic",
+      "qrels": [
+        {
+          "id": "methods/spill.md",
+          "locator": "heading:Register spilling",
+          "excerpt": "Reduce register spilling by shortening live ranges or reducing a tile. Lower spill counts alone are not a runtime speedup claim.",
+          "reason": "Original diagnostic relevant_id, with its mechanism section retained."
+        }
+      ]
+    },
+    {
+      "id": "d11",
+      "query": "计时漂移重新测基线",
+      "kind": "intent",
+      "language": "zh/mixed",
+      "route": "implementation",
+      "family": "baseline",
+      "split": "diagnostic",
+      "qrels": [
+        {
+          "id": "methods/baseline.md",
+          "locator": "heading:Paired baseline",
+          "excerpt": "Use paired baseline and candidate measurements with the same workload and protocol. Detect drift across independently repeated runs.",
+          "reason": "Original diagnostic relevant_id, with its mechanism section retained."
+        }
+      ]
+    },
+    {
+      "id": "d12",
+      "query": "quantum kitten q987",
+      "kind": "negative",
+      "language": "en",
+      "route": "algorithm",
+      "family": "negative-12",
+      "split": "diagnostic",
+      "qrels": []
+    }
+  ],
+  "batches": [
+    {
+      "id": "broad-first-2",
+      "queries": [
+        "DMA",
+        "online softmax"
+      ],
+      "max_reads": 2,
+      "relevant_ids": [
+        "methods/dma.md",
+        "methods/softmax.md"
+      ]
+    },
+    {
+      "id": "broad-first-8",
+      "queries": [
+        "DMA",
+        "online softmax"
+      ],
+      "max_reads": 8,
+      "relevant_ids": [
+        "methods/dma.md",
+        "methods/softmax.md"
+      ]
+    }
+  ],
+  "manifest_sha256": "3ebe70ddab089823b0e8964e137ff33473dd20f7a1aa39a2f53d5e366099750a"
+}

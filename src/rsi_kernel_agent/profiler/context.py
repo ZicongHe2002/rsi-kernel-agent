@@ -78,6 +78,9 @@ def analysis_context(manifest):
         'reading_claims': {'coverage_scope': 'runtime_binding_delta',
                            'full_history_read_in_this_review': False, 'prior_analysis_inherited_as_reading': False},
     }
+    if request.get('tool_versions', {}).get('baseline_diagnostic') == '1':
+        value['current']['diagnostic_ref'] = 'diagnostic:' + sid
+        value['current']['diagnostic'] = manifest['references']['diagnostic:' + sid]['value']
     return json.loads(canonical_json(value))
 
 

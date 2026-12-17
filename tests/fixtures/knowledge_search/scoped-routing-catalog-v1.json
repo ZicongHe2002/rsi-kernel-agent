@@ -1,0 +1,733 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "document_id": "pipeline/tpu-decode.md",
+      "revision": "df6821662d1528b5772644486f70d9ae805e9a58c243a1aec9095a821e824fa5",
+      "declaration": {
+        "source_kind": "implementation",
+        "hardware": {
+          "allow": [
+            "tpu"
+          ],
+          "exclude": [
+            "cuda_gpu"
+          ],
+          "closed": false
+        },
+        "phase": {
+          "allow": [
+            "decode"
+          ],
+          "exclude": [],
+          "closed": false
+        },
+        "density": {
+          "allow": [],
+          "exclude": [],
+          "closed": false
+        },
+        "condition_refs": [
+          {
+            "document_id": "pipeline/conditional.md",
+            "revision": "4efb118740e3f2cbbf26c4fe79db335d11383b3ab16a5d4a70f5a26c65412f45"
+          }
+        ]
+      },
+      "reviewed_by": "synthetic-agent-author-not-independent-human-review",
+      "reviewed_at": "2026-12-08T10:00:00+08:00",
+      "assertion_kind": "source_declared",
+      "evidence": [
+        {
+          "field": "source_kind",
+          "start": 56,
+          "end": 129,
+          "quote": "For TPU decode, overlap DMA with matrix work using separate VMEM buffers."
+        },
+        {
+          "field": "hardware",
+          "start": 222,
+          "end": 254,
+          "quote": "It is not a CUDA implementation."
+        },
+        {
+          "field": "hardware",
+          "start": 56,
+          "end": 129,
+          "quote": "For TPU decode, overlap DMA with matrix work using separate VMEM buffers."
+        },
+        {
+          "field": "phase",
+          "start": 56,
+          "end": 129,
+          "quote": "For TPU decode, overlap DMA with matrix work using separate VMEM buffers."
+        },
+        {
+          "field": "condition_refs",
+          "start": 163,
+          "end": 221,
+          "quote": "this source assumes explicit DMA completion and ownership."
+        }
+      ]
+    },
+    {
+      "document_id": "pipeline/cuda-decode.md",
+      "revision": "cbc3b9790c22fe39da666400b19743b9844bb3804673ed13e21691f73b347c60",
+      "declaration": {
+        "source_kind": "implementation",
+        "hardware": {
+          "allow": [
+            "cuda_gpu"
+          ],
+          "exclude": [],
+          "closed": false
+        },
+        "phase": {
+          "allow": [
+            "decode"
+          ],
+          "exclude": [],
+          "closed": false
+        },
+        "density": {
+          "allow": [],
+          "exclude": [],
+          "closed": false
+        },
+        "condition_refs": []
+      },
+      "reviewed_by": "synthetic-agent-author-not-independent-human-review",
+      "reviewed_at": "2026-12-08T10:00:00+08:00",
+      "assertion_kind": "source_declared",
+      "evidence": [
+        {
+          "field": "source_kind",
+          "start": 61,
+          "end": 167,
+          "quote": "For CUDA GPU decode, overlap global-memory staging with compute using cp.async and shared-memory barriers."
+        },
+        {
+          "field": "hardware",
+          "start": 61,
+          "end": 167,
+          "quote": "For CUDA GPU decode, overlap global-memory staging with compute using cp.async and shared-memory barriers."
+        },
+        {
+          "field": "phase",
+          "start": 61,
+          "end": 167,
+          "quote": "For CUDA GPU decode, overlap global-memory staging with compute using cp.async and shared-memory barriers."
+        }
+      ]
+    },
+    {
+      "document_id": "pipeline/tpu-prefill.md",
+      "revision": "e43f3044d570ed152f23ddaa1429ffc9d77c91d34b02a1ed4b3b5cbccd9c5340",
+      "declaration": {
+        "source_kind": "implementation",
+        "hardware": {
+          "allow": [
+            "tpu"
+          ],
+          "exclude": [],
+          "closed": false
+        },
+        "phase": {
+          "allow": [
+            "prefill"
+          ],
+          "exclude": [],
+          "closed": false
+        },
+        "density": {
+          "allow": [],
+          "exclude": [],
+          "closed": false
+        },
+        "condition_refs": []
+      },
+      "reviewed_by": "synthetic-agent-author-not-independent-human-review",
+      "reviewed_at": "2026-12-08T10:00:00+08:00",
+      "assertion_kind": "source_declared",
+      "evidence": [
+        {
+          "field": "source_kind",
+          "start": 57,
+          "end": 117,
+          "quote": "TPU prefill can overlap large DMA blocks across query tiles."
+        },
+        {
+          "field": "hardware",
+          "start": 57,
+          "end": 117,
+          "quote": "TPU prefill can overlap large DMA blocks across query tiles."
+        },
+        {
+          "field": "phase",
+          "start": 57,
+          "end": 117,
+          "quote": "TPU prefill can overlap large DMA blocks across query tiles."
+        }
+      ]
+    },
+    {
+      "document_id": "pipeline/conditional.md",
+      "revision": "4efb118740e3f2cbbf26c4fe79db335d11383b3ab16a5d4a70f5a26c65412f45",
+      "declaration": {
+        "source_kind": "condition",
+        "hardware": {
+          "allow": [],
+          "exclude": [],
+          "closed": false
+        },
+        "phase": {
+          "allow": [],
+          "exclude": [],
+          "closed": false
+        },
+        "density": {
+          "allow": [],
+          "exclude": [],
+          "closed": false
+        },
+        "condition_refs": []
+      },
+      "reviewed_by": "synthetic-agent-author-not-independent-human-review",
+      "reviewed_at": "2026-12-08T10:00:00+08:00",
+      "assertion_kind": "source_declared",
+      "evidence": [
+        {
+          "field": "source_kind",
+          "start": 65,
+          "end": 174,
+          "quote": "DMA overlap is a mechanism sketch, conditional on two independently owned buffers and a completion primitive."
+        }
+      ]
+    },
+    {
+      "document_id": "attention/prefill.md",
+      "revision": "5accb32169d93253aa959417183e07cdc736b4bfa9f7341f27bed324977baea7",
+      "declaration": {
+        "source_kind": "implementation",
+        "hardware": {
+          "allow": [
+            "tpu"
+          ],
+          "exclude": [],
+          "closed": false
+        },
+        "phase": {
+          "allow": [
+            "prefill"
+          ],
+          "exclude": [],
+          "closed": false
+        },
+        "density": {
+          "allow": [],
+          "exclude": [],
+          "closed": false
+        },
+        "condition_refs": []
+      },
+      "reviewed_by": "synthetic-agent-author-not-independent-human-review",
+      "reviewed_at": "2026-12-08T10:00:00+08:00",
+      "assertion_kind": "source_declared",
+      "evidence": [
+        {
+          "field": "source_kind",
+          "start": 60,
+          "end": 130,
+          "quote": "TPU prefill uses online softmax across key blocks for many query rows."
+        },
+        {
+          "field": "hardware",
+          "start": 60,
+          "end": 130,
+          "quote": "TPU prefill uses online softmax across key blocks for many query rows."
+        },
+        {
+          "field": "phase",
+          "start": 60,
+          "end": 130,
+          "quote": "TPU prefill uses online softmax across key blocks for many query rows."
+        }
+      ]
+    },
+    {
+      "document_id": "attention/decode.md",
+      "revision": "418f8b87c516299acfbdf561fd7bd60f690aece8fb052e4b212463b7957f3ece",
+      "declaration": {
+        "source_kind": "implementation",
+        "hardware": {
+          "allow": [
+            "tpu"
+          ],
+          "exclude": [],
+          "closed": false
+        },
+        "phase": {
+          "allow": [
+            "decode"
+          ],
+          "exclude": [],
+          "closed": false
+        },
+        "density": {
+          "allow": [],
+          "exclude": [],
+          "closed": false
+        },
+        "condition_refs": []
+      },
+      "reviewed_by": "synthetic-agent-author-not-independent-human-review",
+      "reviewed_at": "2026-12-08T10:00:00+08:00",
+      "assertion_kind": "source_declared",
+      "evidence": [
+        {
+          "field": "source_kind",
+          "start": 59,
+          "end": 128,
+          "quote": "TPU decode uses online softmax for a single new query over the cache."
+        },
+        {
+          "field": "hardware",
+          "start": 59,
+          "end": 128,
+          "quote": "TPU decode uses online softmax for a single new query over the cache."
+        },
+        {
+          "field": "phase",
+          "start": 59,
+          "end": 128,
+          "quote": "TPU decode uses online softmax for a single new query over the cache."
+        }
+      ]
+    },
+    {
+      "document_id": "attention/cuda-prefill.md",
+      "revision": "9f9c7900ca5c5716731c04b108a6ee3b4c4504ecda3f8e275617e5cbbe9b1c94",
+      "declaration": {
+        "source_kind": "implementation",
+        "hardware": {
+          "allow": [
+            "cuda_gpu"
+          ],
+          "exclude": [],
+          "closed": false
+        },
+        "phase": {
+          "allow": [
+            "prefill"
+          ],
+          "exclude": [],
+          "closed": false
+        },
+        "density": {
+          "allow": [],
+          "exclude": [],
+          "closed": false
+        },
+        "condition_refs": []
+      },
+      "reviewed_by": "synthetic-agent-author-not-independent-human-review",
+      "reviewed_at": "2026-12-08T10:00:00+08:00",
+      "assertion_kind": "source_declared",
+      "evidence": [
+        {
+          "field": "source_kind",
+          "start": 65,
+          "end": 157,
+          "quote": "CUDA GPU prefill implements online softmax with warp reductions and shared-memory exchanges."
+        },
+        {
+          "field": "hardware",
+          "start": 65,
+          "end": 157,
+          "quote": "CUDA GPU prefill implements online softmax with warp reductions and shared-memory exchanges."
+        },
+        {
+          "field": "phase",
+          "start": 65,
+          "end": 157,
+          "quote": "CUDA GPU prefill implements online softmax with warp reductions and shared-memory exchanges."
+        }
+      ]
+    },
+    {
+      "document_id": "reduction/sparse.md",
+      "revision": "9fd3e63c16be5e4aff48f478ee179fa171892c473911b664c4fe957f689c605a",
+      "declaration": {
+        "source_kind": "implementation",
+        "hardware": {
+          "allow": [
+            "tpu"
+          ],
+          "exclude": [],
+          "closed": false
+        },
+        "phase": {
+          "allow": [],
+          "exclude": [],
+          "closed": false
+        },
+        "density": {
+          "allow": [
+            "sparse"
+          ],
+          "exclude": [
+            "dense"
+          ],
+          "closed": false
+        },
+        "condition_refs": [
+          {
+            "document_id": "reduction/conditional.md",
+            "revision": "8aea49997b689728b6aec772c4892af8bc90e38cb019f0b4f23cde0b71beca70"
+          }
+        ]
+      },
+      "reviewed_by": "synthetic-agent-author-not-independent-human-review",
+      "reviewed_at": "2026-12-08T10:00:00+08:00",
+      "assertion_kind": "source_declared",
+      "evidence": [
+        {
+          "field": "source_kind",
+          "start": 63,
+          "end": 136,
+          "quote": "A TPU sparse reduction uses segment indices and empty-segment identities."
+        },
+        {
+          "field": "hardware",
+          "start": 63,
+          "end": 136,
+          "quote": "A TPU sparse reduction uses segment indices and empty-segment identities."
+        },
+        {
+          "field": "density",
+          "start": 184,
+          "end": 245,
+          "quote": "a rectangular dense tile is not an equivalent input contract."
+        },
+        {
+          "field": "density",
+          "start": 63,
+          "end": 136,
+          "quote": "A TPU sparse reduction uses segment indices and empty-segment identities."
+        },
+        {
+          "field": "condition_refs",
+          "start": 63,
+          "end": 136,
+          "quote": "A TPU sparse reduction uses segment indices and empty-segment identities."
+        }
+      ]
+    },
+    {
+      "document_id": "reduction/dense.md",
+      "revision": "69117a2d4a0a6b43dbedef8ff3f64c1be290819db9c47ec2f148c4b61ab135ab",
+      "declaration": {
+        "source_kind": "implementation",
+        "hardware": {
+          "allow": [
+            "tpu"
+          ],
+          "exclude": [],
+          "closed": false
+        },
+        "phase": {
+          "allow": [],
+          "exclude": [],
+          "closed": false
+        },
+        "density": {
+          "allow": [
+            "dense"
+          ],
+          "exclude": [
+            "sparse"
+          ],
+          "closed": false
+        },
+        "condition_refs": []
+      },
+      "reviewed_by": "synthetic-agent-author-not-independent-human-review",
+      "reviewed_at": "2026-12-08T10:00:00+08:00",
+      "assertion_kind": "source_declared",
+      "evidence": [
+        {
+          "field": "source_kind",
+          "start": 59,
+          "end": 145,
+          "quote": "A TPU dense reduction traverses contiguous rectangular tiles without segment metadata."
+        },
+        {
+          "field": "hardware",
+          "start": 59,
+          "end": 145,
+          "quote": "A TPU dense reduction traverses contiguous rectangular tiles without segment metadata."
+        },
+        {
+          "field": "density",
+          "start": 196,
+          "end": 250,
+          "quote": "sparse gather patterns need a separate implementation."
+        },
+        {
+          "field": "density",
+          "start": 59,
+          "end": 145,
+          "quote": "A TPU dense reduction traverses contiguous rectangular tiles without segment metadata."
+        }
+      ]
+    },
+    {
+      "document_id": "reduction/cuda-sparse.md",
+      "revision": "00c43e9ef3a256df2aa147c5b8f189882febc621bf3f755780d78f7ded749e2c",
+      "declaration": {
+        "source_kind": "implementation",
+        "hardware": {
+          "allow": [
+            "cuda_gpu"
+          ],
+          "exclude": [],
+          "closed": false
+        },
+        "phase": {
+          "allow": [],
+          "exclude": [],
+          "closed": false
+        },
+        "density": {
+          "allow": [
+            "sparse"
+          ],
+          "exclude": [],
+          "closed": false
+        },
+        "condition_refs": []
+      },
+      "reviewed_by": "synthetic-agent-author-not-independent-human-review",
+      "reviewed_at": "2026-12-08T10:00:00+08:00",
+      "assertion_kind": "source_declared",
+      "evidence": [
+        {
+          "field": "source_kind",
+          "start": 68,
+          "end": 160,
+          "quote": "A CUDA GPU sparse reduction relies on warp shuffles and CUDA atomic operations for segments."
+        },
+        {
+          "field": "hardware",
+          "start": 68,
+          "end": 160,
+          "quote": "A CUDA GPU sparse reduction relies on warp shuffles and CUDA atomic operations for segments."
+        },
+        {
+          "field": "density",
+          "start": 68,
+          "end": 160,
+          "quote": "A CUDA GPU sparse reduction relies on warp shuffles and CUDA atomic operations for segments."
+        }
+      ]
+    },
+    {
+      "document_id": "reduction/conditional.md",
+      "revision": "8aea49997b689728b6aec772c4892af8bc90e38cb019f0b4f23cde0b71beca70",
+      "declaration": {
+        "source_kind": "condition",
+        "hardware": {
+          "allow": [],
+          "exclude": [],
+          "closed": false
+        },
+        "phase": {
+          "allow": [],
+          "exclude": [],
+          "closed": false
+        },
+        "density": {
+          "allow": [],
+          "exclude": [],
+          "closed": false
+        },
+        "condition_refs": []
+      },
+      "reviewed_by": "synthetic-agent-author-not-independent-human-review",
+      "reviewed_at": "2026-12-08T10:00:00+08:00",
+      "assertion_kind": "source_declared",
+      "evidence": [
+        {
+          "field": "source_kind",
+          "start": 55,
+          "end": 169,
+          "quote": "Associative reduction may be regrouped only after establishing an identity and the combine law for partial states."
+        }
+      ]
+    },
+    {
+      "document_id": "tensorcore/cuda.md",
+      "revision": "c9de825660872a1b9d45e1c8d0a1ca4e63605f516e4eddbda12ebcdb53384d93",
+      "declaration": {
+        "source_kind": "implementation",
+        "hardware": {
+          "allow": [
+            "cuda_gpu"
+          ],
+          "exclude": [],
+          "closed": true
+        },
+        "phase": {
+          "allow": [],
+          "exclude": [],
+          "closed": false
+        },
+        "density": {
+          "allow": [
+            "sparse"
+          ],
+          "exclude": [],
+          "closed": false
+        },
+        "condition_refs": []
+      },
+      "reviewed_by": "synthetic-agent-author-not-independent-human-review",
+      "reviewed_at": "2026-12-08T10:00:00+08:00",
+      "assertion_kind": "source_declared",
+      "evidence": [
+        {
+          "field": "source_kind",
+          "start": 64,
+          "end": 159,
+          "quote": "CUDA GPU tensorcore sparse mma consumes supported structured-sparsity metadata and tile shapes."
+        },
+        {
+          "field": "hardware",
+          "start": 160,
+          "end": 253,
+          "quote": "This source is CUDA-only; it does not describe any implementation on a different accelerator."
+        },
+        {
+          "field": "hardware",
+          "start": 64,
+          "end": 159,
+          "quote": "CUDA GPU tensorcore sparse mma consumes supported structured-sparsity metadata and tile shapes."
+        },
+        {
+          "field": "density",
+          "start": 64,
+          "end": 159,
+          "quote": "CUDA GPU tensorcore sparse mma consumes supported structured-sparsity metadata and tile shapes."
+        }
+      ]
+    },
+    {
+      "document_id": "decode-only/tpu.md",
+      "revision": "803cacfd09b8551f3812173544852b17f1957ca4a5a3d25fe49e28b296775f74",
+      "declaration": {
+        "source_kind": "implementation",
+        "hardware": {
+          "allow": [
+            "tpu"
+          ],
+          "exclude": [],
+          "closed": false
+        },
+        "phase": {
+          "allow": [
+            "decode"
+          ],
+          "exclude": [
+            "prefill"
+          ],
+          "closed": false
+        },
+        "density": {
+          "allow": [],
+          "exclude": [],
+          "closed": false
+        },
+        "condition_refs": []
+      },
+      "reviewed_by": "synthetic-agent-author-not-independent-human-review",
+      "reviewed_at": "2026-12-08T10:00:00+08:00",
+      "assertion_kind": "source_declared",
+      "evidence": [
+        {
+          "field": "source_kind",
+          "start": 56,
+          "end": 134,
+          "quote": "TPU decode paged cache addresses one new query and an indexed key/value cache."
+        },
+        {
+          "field": "hardware",
+          "start": 56,
+          "end": 134,
+          "quote": "TPU decode paged cache addresses one new query and an indexed key/value cache."
+        },
+        {
+          "field": "phase",
+          "start": 135,
+          "end": 252,
+          "quote": "The described routine explicitly excludes prefill because cache assembly and query batching require a different path."
+        },
+        {
+          "field": "phase",
+          "start": 56,
+          "end": 134,
+          "quote": "TPU decode paged cache addresses one new query and an indexed key/value cache."
+        }
+      ]
+    },
+    {
+      "document_id": "encodings/unicode.md",
+      "revision": "f8718f84bdb581a0010af09b614db551090c2f26d22e4963c45386b55f24646b",
+      "declaration": {
+        "source_kind": "implementation",
+        "hardware": {
+          "allow": [
+            "tpu"
+          ],
+          "exclude": [],
+          "closed": true
+        },
+        "phase": {
+          "allow": [
+            "decode"
+          ],
+          "exclude": [],
+          "closed": true
+        },
+        "density": {
+          "allow": [],
+          "exclude": [],
+          "closed": false
+        },
+        "condition_refs": []
+      },
+      "reviewed_by": "synthetic-agent-author-not-independent-human-review",
+      "reviewed_at": "2026-12-08T10:00:00+08:00",
+      "assertion_kind": "source_declared",
+      "evidence": [
+        {
+          "field": "source_kind",
+          "start": 17,
+          "end": 65,
+          "quote": "TPU decode implementation only; 中文 🧠 保留原文与 CRLF。"
+        },
+        {
+          "field": "hardware",
+          "start": 17,
+          "end": 65,
+          "quote": "TPU decode implementation only; 中文 🧠 保留原文与 CRLF。"
+        },
+        {
+          "field": "phase",
+          "start": 17,
+          "end": 65,
+          "quote": "TPU decode implementation only; 中文 🧠 保留原文与 CRLF。"
+        }
+      ]
+    }
+  ]
+}

@@ -90,9 +90,41 @@ async def dispatch(args):
         return colab_remote(args.colab_config).bootstrap()
     if args.command == 'knowledge-search':
         from ..discovery import search_sources
+        external = None
+        if args.web:
+            from ..web_search import PublicWebSearch
+            external = PublicWebSearch()
         async with StdioKnowledge(args.website) as knowledge:
-            return await search_sources(knowledge, read_json(args.queries), mode=args.mode, max_reads=args.max_reads)
+            return await search_sources(
+                knowledge, read_json(args.queries), mode=args.mode,
+                external=external, max_reads=args.max_reads,
+            )
     store=ExperimentStore(args.db,args.artifacts)
+    if args.command == 'llo-export':
+        from .llo_results import export_compile_attempt
+        return export_compile_attempt(store, args.attempt, args.output_dir)
+    if args.command in ('llo-import', 'llo-diff', 'diagnostic-capture'):
+        from .diagnostics import import_compile_attempt, compare_compile_attempts, capture_baseline_diagnostic, read_compile_attempt
+        from ..profiler.diagnostic_contracts import parse_diagnostic_json
+        if args.command == 'llo-diff':
+            marker = compare_compile_attempts(store, args.before, args.after, key=args.key)
+        else:
+            spec = parse_diagnostic_json(Path(args.spec).read_bytes())
+            if args.command == 'llo-import':
+                from .llo_results import import_result_llo, read_result_llo, export_compile_attempt
+                result_id = getattr(args, 'result', None)
+                marker = (import_result_llo(store, result_id, spec, Path(args.dump), key=args.key) if result_id
+                          else import_compile_attempt(store, spec, Path(args.dump), key=args.key))
+                if result_id or getattr(args, 'output_dir', None):
+                    attempt_id = read_result_llo(store, marker.id)['compile_attempt_id'] if result_id else marker.id
+                    payload = read_compile_attempt(store, attempt_id)
+                    output = dict(marker=record_to_dict(marker), compile_attempt_id=attempt_id, analysis=payload['analysis'])
+                    if getattr(args, 'output_dir', None):
+                        output['files'] = export_compile_attempt(store, attempt_id, args.output_dir)
+                    return output
+            else:
+                marker = capture_baseline_diagnostic(store, spec, key=args.key)
+        return record_to_dict(marker)
     if args.command=='create': return create_task(store,read_json(args.spec))
     if args.command == 'preparation-begin':
         from .offline_preparation import begin_preparation
@@ -149,7 +181,8 @@ async def dispatch(args):
             batch = await begin_design_round(store, knowledge, args.task, args.context, args.round_id,
                 read_object(args.assessments), parents=read_object(args.parents) if args.parents else None,
                 knowledge_refs=read_object(args.knowledge_refs) if args.knowledge_refs else None,
-                preparation_id=args.preparation)
+                preparation_id=args.preparation,
+                **({'diagnostics': read_object(args.diagnostics)} if getattr(args, 'diagnostics', None) else {}))
         return record_to_dict(batch)
     if args.command == 'design-route':
         from .design import route_manifest
@@ -243,8 +276,20 @@ def main():
     sub=parser.add_subparsers(dest='command',required=True)
     p=sub.add_parser('create');p.add_argument('--spec',required=True)
     p=sub.add_parser('demo');p.add_argument('--output',required=True)
+    for command in ('llo-import', 'diagnostic-capture'):
+        p = sub.add_parser(command)
+        p.add_argument('--spec', required=True); p.add_argument('--key', required=True)
+        if command == 'llo-import':
+            p.add_argument('--dump', required=True)
+            p.add_argument('--result', help='Existing workflow_result.v1 marker to associate; no execution')
+            p.add_argument('--output-dir', help='New directory for archived JSON and offline HTML')
+    p = sub.add_parser('llo-export')
+    p.add_argument('--attempt', required=True); p.add_argument('--output-dir', required=True)
+    p = sub.add_parser('llo-diff')
+    for name in ('before', 'after', 'key'): p.add_argument('--' + name, required=True)
     sub.add_parser('colab-bootstrap')
-    p=sub.add_parser('knowledge-search')
+    p=sub.add_parser('knowledge-search', allow_abbrev=False)
+    p.add_argument('--web', action='store_true', help='Send the provided public queries to the web search engines')
     for name in ('website','queries'):p.add_argument('--'+name,required=True)
     p.add_argument('--mode',choices=('directed','exploratory'),default='exploratory')
     p.add_argument('--max-reads',type=int,default=8)
@@ -265,7 +310,7 @@ def main():
     p.add_argument('--checks-dir',default='offline-checks')
     p=sub.add_parser('design-begin')
     for name in ('task','context','round-id','assessments','website'):p.add_argument('--'+name,required=True)
-    for name in ('parents','knowledge-refs','preparation'):p.add_argument('--'+name)
+    for name in ('parents','knowledge-refs','preparation','diagnostics'):p.add_argument('--'+name)
     p=sub.add_parser('design-route')
     for name in ('batch','strategy','session'):p.add_argument('--'+name,required=True)
     for name in ('max-turns','max-tool-calls'):p.add_argument('--'+name,type=int)

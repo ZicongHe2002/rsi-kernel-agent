@@ -1,6 +1,6 @@
 """Reproducible analytical estimates, never hardware measurements.
 
-The four models deliberately describe small, explicit idealizations. Input names
+The models deliberately describe small, explicit idealizations. Input names
 fix units; hardware limits are optional, attributed inputs rather than defaults.
 References identify inputs for the caller to validate against its manifest.
 """
@@ -189,7 +189,83 @@ def _pipeline(inputs, refs, assumptions):
         unavailable={} if ideal else {'ideal_speedup': 'Zero modeled time makes a speedup ratio undefined'})
 
 
-_MODELS = dict(compute_memory=_compute, tile=_tile, live_memory=_live, pipeline=_pipeline)
+
+def _attention(inputs, refs, assumptions):
+    """Full-cache decoding and causal attention. Static counts, no latency fit."""
+    from .attention import validate_ops
+    _fields(inputs, ('config', 'ops', 'copy_inputs', 'cache_width'), ('panel_width',))
+    cfg, ops, copies = (inputs[k] for k in ('config', 'ops', 'copy_inputs'))
+    validate_ops(ops)
+    _require(type(copies) is list and all(type(x) is int and x >= 0 for x in copies), 'Invalid HLO copy list')
+    _require(type(cfg) is dict and cfg.get('dtype') == 'bfloat16', 'Only BF16 inputs modeled')
+    try:
+        name, shape, tiles = cfg['kernel'], cfg['shape'], cfg['tiling']
+        _require(name in ('gqa_fwd', 'mla_fwd', 'mla_decode'), 'Unknown attention shape')
+        for key, val in {**shape, **tiles}.items():
+            _integer(val, key)
+        n, batch = shape['seq_len'], shape['batch']
+        heads = shape['num_heads' if name == 'mla_fwd' else 'num_q_heads']
+        decode = name == 'mla_decode'
+        _require('rope' not in ops or name == 'mla_fwd' and {2, 3} <= set(copies), 'Missing positional copies')
+        _require('peel' not in ops or not decode, 'No diagonal at decode')
+        projection = read = update = 0
+        if decode:
+            value = shape['lkv_dim']
+            dot = value + shape['r_dim']
+            width = _integer(inputs['cache_width'], 'cache_width')
+            _require(width >= dot and not cfg['params'].get('sliding_window'), 'Unsupported cache contract')
+            panel, span = 1, tiles['block_size']
+            read, update = batch*n*width*2, batch*width*2
+        elif name == 'gqa_fwd':
+            dot = value = shape['head_dim']
+            panel, span = tiles['q_compute_tile'], tiles['kv_compute_tile']*tiles['kv_compute_merge_tile']
+            width = dot + value
+        else:
+            dot = shape['qk_nope_head_dim'] + shape['qk_rope_head_dim']
+            value = shape['value_head_dim']
+            panel, span = _integer(inputs['panel_width'], 'panel_width'), tiles['block_kv']
+            width = dot + value
+            projection = 2*batch*heads*n*(shape['q_latent_dim']*shape['qk_nope_head_dim'] +
+                                          shape['kv_latent_dim']*(shape['qk_nope_head_dim']+value))
+    except KeyError as exc:
+        raise ModelError('Missing attention input: '+str(exc)) from exc
+    _require(n % panel == 0 and span <= n, 'Unsupported panel extent')
+    streams = batch*heads
+    steps = (n+span-1)//span
+    visible = streams*(n if decode else n*(n+1)//2)
+    pairs = visible if decode or 'peel' in ops else streams*n*(n+panel)//2
+    extra = 2*pairs if 'fold' in ops else 0
+    if 'peel' in ops:
+        steps += 1
+    rows = streams * (1 if decode else n)
+    _require('panel' not in ops or name == 'mla_fwd', 'Only A09 has the dense exponentiation stage')
+    dense_exp = streams*n*n if name=='mla_fwd' and 'panel' not in ops else pairs
+    out = dict(visible_pairs=visible, panel_pairs=pairs, steps=steps,
+               probability_rescales=pairs if name=='gqa_fwd' and 'normalize' in ops else 0,
+               output_rescales=0 if name=='gqa_fwd' and 'normalize' in ops else rows*value,
+               exponent_terms=dense_exp, binary_exp_terms=dense_exp if 'base2' in ops else 0,
+               normalization_divisions=rows if 'normalize' in ops or name=='gqa_fwd' else rows*value,
+               semantic_dot_flops=2*visible*(dot+value)+projection,
+               algorithm_dot_flops=2*pairs*(dot+value)+projection+extra, extra_dot_flops=extra,
+               projection_flops=projection, row_sum_terms=0 if 'fold' in ops else pairs,
+               merge_depth=(steps-1).bit_length() if 'tree' in ops else steps-1,
+               state_bytes=(steps if 'tree' in ops else 1)*(value+2)*4,
+               kv_tile_bytes=span*((width+1)//2 if 'stripe' in ops else width)*2,
+               cache_read_bytes=read, cache_update_bytes=update,
+               replay_value_bytes=batch*n*value*2 if decode and 'stripe' in ops else 0,
+               entry_copies=len([x for x in copies if 'rope' not in ops or x not in (2,3)]))
+    return dict(formula='visible=B*H*(S or S*(S+1)/2), panels=B*H*S*(S+tile)/2, QK+PV=2*pairs*(Dk+Dv)',
+                input_units=dict(config='frozen shape and tiling', ops='rewrites', copy_inputs='argument indices',
+                                 cache_width='BF16 elements', panel_width='tokens'), outputs=out,
+                output_units={k:'byte' if k.endswith('bytes') else 'FLOP' if k.endswith('flops') else 'count' for k in out},
+                assumptions=['BF16 values, FP32 state per query, full-length Decode and one logical cache update per batch',
+                             'One shared KV panel. Two feature strips halve its logical width. Replay reads V again.',
+                             'Steps count maximum key stages. All tree leaves live together. Ideal ragged diagonal and copy elimination.'],
+                omitted_costs=['Physical HBM transactions, DMA overlap, compiler allocation and alignment',
+                               'Padding, exponentials, masking, address arithmetic and synchronization'], unavailable={})
+
+
+_MODELS = dict(attention=_attention, compute_memory=_compute, tile=_tile, live_memory=_live, pipeline=_pipeline)
 
 
 def calculate(model, inputs, *, evidence_refs=(), assumptions=()):

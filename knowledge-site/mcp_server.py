@@ -81,10 +81,11 @@ def build_server(root=None, site_port=8765):
         offset: Annotated[int, Field(ge=0)] = 0,
         limit: Annotated[int, Field(ge=1, le=50)] = 20,
     ) -> dict:
-        """Search saved notes by substring in title, category, or Markdown text.
+        """Search notes with lexical relevance and bounded bilingual mechanism terms.
 
-        Use an empty query to list notes. Results are newest first and include
-        IDs for fetch. Use next_offset to get further pages for the same query.
+        Nonempty queries rank relevance first; an empty query lists newest first.
+        Results include IDs for fetch. Follow next_offset for the same query.
+        A match is a reading candidate, not evidence of applicability or efficacy.
         """
         try:
             listing = store.listing(query)
