@@ -87,12 +87,32 @@ def audit_web(r):
                          for url in sorted(docs)])
 
 
-def verify_web_selection(r):
+def verify_archives(r, option):
+    docs = {d['url']: d for d in r['search']['documents'] if d['channel'] == 'external'}
+    for evidence in option.get('web_evidence', []):
+        ref = r.get('web_archives', {}).get(evidence['ref'])
+        doc = docs.get(evidence['url'])
+        if not ref or not doc or ref['url'] != doc['url'] or ref['content_sha256'] != doc['content_sha256']:
+            raise ValueError('No matching local capture')
+        directory = ROOT / 'knowledge-site/content/RSI/Sources'
+        path = ROOT / 'knowledge-site/content' / ref['id']
+        if (path.resolve().parent != directory.resolve() or not path.is_file()
+                or digest(path) != ref['revision'] or not path.read_text(encoding='utf8').endswith('\n\n' + doc['content'])):
+            raise ValueError('Changed local capture')
+
+
+def verify_web_selection(r, *, fold=False):
     """Check that the reviewed preflight composition is cited and CPU-bound."""
     selected = r.get('selected')
     option = next((o for o in r['options'] if o['id'] == selected), None)
-    if option is None or len(option['ops']) != 2 or r.get('cpu', {}).get('ops') != option['ops']:
-        raise ValueError('Selected composition is not CPU-bound')
+    if option is None or r.get('cpu', {}).get('ops') != option['ops']:
+        raise ValueError('Selected mechanism is not CPU-bound')
+    if fold:
+        if selected != 'rewrite-fold' or option['ops'] != ['fold']:
+            raise ValueError('Unexpected single-axis rewrite')
+        verify_archives(r, option)
+    elif len(option['ops']) != 2:
+        raise ValueError('Expected a composition')
     stats = audit_web(r)
     if not any(selected in source['cited_by'] for source in stats['sources']):
         raise ValueError('Selected option has no web evidence')
@@ -185,8 +205,8 @@ def verify_research(r):
 
 
 def inspect_round(n):
-    if not __debug__ or n not in (6, 7, 8, 9):
-        raise ValueError("Run with validation enabled for rounds 6–9")
+    if not __debug__ or n not in (6, 7, 8, 9, 10):
+        raise ValueError("Run with validation enabled for rounds 6–10")
     d = C / f"round-{n:02}"
     state = d / "state"
     receipt = load(state / "submission.json")
@@ -243,7 +263,7 @@ def inspect_round(n):
     assert len(allrows) == memory["records"]["Run"] == 158 + 33 * (n - 5)
     meta = {r["original_run"]: r for r in allrows if r["job"] == str(job)}
     assert len(meta) == 33 and set(meta) == set(llo) == set(runs)
-    res = C / ("web-research" if n == 9 else "research") / str(job)
+    res = C / ("web-research" if n >= 9 else "research") / str(job)
     res = res / load(res / "latest.json")["version"]
     research = load(res / "summary.json")
     assert research["verified_restoration"] and research["memory_sha256"] == memory["sha256"]
@@ -258,8 +278,8 @@ def inspect_round(n):
         assert info["parent_job"] == load(C / f"round-{n - 1:02}/state/submission.json")["job_id"]
         assert digest(C / info["study_file"]) == info["study_hash"]
         parent = load(C / info["study_file"])
-        if n == 9:
-            web_before = verify_web_selection(parent)
+        if n >= 9:
+            web_before = verify_web_selection(parent, fold=n == 10)
         assert (
             parent["decision"]["job_id"] == info["parent_job"] and parent["selected"] == info["selection"]
         )
@@ -344,7 +364,7 @@ def inspect_round(n):
             for o in r["options"]
         )
         follow_up = verify_research(r)
-        if n == 9:
+        if n >= 9:
             web_after = audit_web(r)
             measured = next(o for o in r['options'] if o['id'] == info['selection'])
             assert measured['template_available'] and str(job) in measured['measured_jobs']
@@ -377,7 +397,7 @@ def inspect_round(n):
             control=a["parent_run"],
             decision=a["action"],
             next_selection=r["selected"],
-            **({"web_before": web_before, "web_after": web_after} if n == 9 else {}),
+            **({"web_before": web_before, "web_after": web_after} if n >= 9 else {}),
             **g,
         )
     assert set(groups) == {"gqa_fwd", "mla_fwd", "mla_decode"}

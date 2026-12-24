@@ -6,6 +6,10 @@
 
 在 WSL 的 SkyPilot 环境运行。在线操作使用已登录的团队服务和经核验的 `launch_tpu/job_client.py`，执行入口固定了客户端文件的哈希。首次在线运行前，将独立确认的服务地址按 `host:port` 格式写入本地 `tools/.env.skypilot-endpoint`，只写一行，不含协议、路径或凭证。该文件由 Git 忽略。离线打包无需配置地址。
 
+在 Tools 的 `launch_tpu` 目录激活对应虚拟环境，用 `./skypilot-job login` 交互登录一次。已有登录可直接复用。可用 `./skypilot-job --help` 确认客户端提供 `upload` 和 `run`。不要打印 SkyPilot 的完整连接地址，Tools 可能在其中保存密码。
+
+Method1 将 `skypilot-job` 的登录信息与连接地址分开，核对本机固定的主机和端口。作业状态与下载请求单独携带认证，禁用重定向。调用 Tools 上传、排队查询和提交时，WSL 使用 `/dev/shm` 的匿名临时文件，仅供该命令及其子进程使用，命令退出即关闭。已有的无凭据地址继续使用 SkyPilot 原有认证。此处理不改变服务的传输协议，使用 HTTP 的团队服务仍依赖可信网络。
+
 - 每个实验使用独立目录。`source/launch_round.py` 使用项目中的 `tools/tpu_method1_launcher.py`。`source/payload/` 放置冻结的 `round.json`、`run_batch.py`、`input_archive.py`、当前 `tpu_round_runner.py`、环境锁、工具、源码和 fixture。`payload-manifest.json` 列出除该清单自身以外的相对路径及 SHA-256。
 - 在 CPU 环境对计划中的每个候选执行完整输入的 interpret 和 TPU lowering。首轮实现见本机 `.artifacts/tpu-campaign-20261214/preflight.py` 的 `run_one`。保留 `preflight/<id>/report.json`。执行入口验证已生成的 CPU 报告，不代替预检程序构造通过记录。输入或候选有变化时必须重新预检。
 - 冻结 `plan.json`。`name` 为唯一的 `rsi-` 前缀名称，`round_id` 为 `round-NN`。`files` 用 ZIP 成员名作键，包含 `launch_round.py`、`payload/payload-manifest.json` 和全部带 `payload/` 前缀的白名单文件，值为各自 SHA-256。`checks` 是候选 ID 列表，`preflight_sha256` 是 ID 到 CPU 报告哈希的映射。`execution_sequence` 是顺序展开的调用列表，基线在每个变体前后各出现一次。首轮离线回放示例见 `.artifacts/tpu-campaign-20261214/verify-1074/replay.py`。

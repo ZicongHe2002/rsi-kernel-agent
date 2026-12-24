@@ -15,6 +15,7 @@ from .knowledge import (KnowledgeClient, KnowledgeError, RevisionConflict, Sourc
                         method_to_dict)
 
 _MAX_QUERIES = 8
+_MAX_READS = 100
 _MAX_SOURCE_CHARS = 240000
 _STRUCTURES = {'decomposition', 'reduction', 'reuse', 'layout_lifetime', 'movement_wait', 'fusion_boundary'}
 
@@ -103,11 +104,11 @@ def _select_candidates(queues: dict, max_reads: int) -> list[tuple[str, dict]]:
     return selected
 
 
-async def search_sources(knowledge, queries, *, mode='exploratory', external=None, max_reads=8):
+async def search_sources(knowledge, queries, *, mode='exploratory', external=None, max_reads=_MAX_READS):
     _require(mode in ('directed', 'exploratory'), 'Invalid search mode')
     _require(type(queries) in (list, tuple) and 1 <= len(queries) <= _MAX_QUERIES and
              all(type(q) is str and len(q) <= 1000 for q in queries), 'Discovery allows 1..8 public queries')
-    _require(type(max_reads) is int and 1 <= max_reads <= 32, 'Discovery read limit must be 1..32')
+    _require(type(max_reads) is int and max_reads >= 1 and max_reads <= _MAX_READS, "Discovery read limit must be 1..100")
     _require(external is None or callable(external), 'External tools must be supplied by the trusted host')
     log, unknowns, deferred, documents = [], [], [], []
     found = {'knowledge': {}, 'external': {}}

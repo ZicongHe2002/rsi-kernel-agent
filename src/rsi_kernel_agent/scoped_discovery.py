@@ -10,7 +10,7 @@ from fractions import Fraction
 from hashlib import sha256
 import re
 
-from .discovery import _public_url, _coverage
+from .discovery import _MAX_READS, _public_url, _coverage
 from .knowledge import KnowledgeClient, KnowledgeError, RevisionConflict
 from .retrieval_scope import (POLICY_VERSION, catalog_digest, classify_source,
                               validate_annotation_evidence, validate_catalog,
@@ -23,8 +23,8 @@ _SUMMARY_FIELDS = ('id', 'revision', 'title', 'category', 'excerpt', 'updated')
 
 
 def _budget(value):
-    if type(value) is not int or not 1 <= value <= 32:
-        raise KnowledgeError('Scoped read limit must be 1..32')
+    if type(value) is not int or not 1 <= value <= _MAX_READS:
+        raise KnowledgeError('Scoped read limit must be 1..100')
 
 
 def _key(note_id, revision):
@@ -421,7 +421,7 @@ async def _web_plan(result, requests, external, budget, queries):
     return local
 
 
-async def search_scoped_sources(knowledge, requests: list[dict], *, catalog: dict, max_reads: int = 8,
+async def search_scoped_sources(knowledge, requests: list[dict], *, catalog: dict, max_reads: int = _MAX_READS,
                                 external=None, web_queries=None) -> dict:
     """Read a fixed source-attempt plan. Only full, version/quote-checked captures succeed."""
     _budget(max_reads)

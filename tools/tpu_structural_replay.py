@@ -48,7 +48,7 @@ def check_kernel(z, directory, kernel, info, candidates):
 
 
 def replay(number):
-    if not __debug__ or number not in (6, 7, 8, 9):
+    if not __debug__ or number not in (6, 7, 8, 9, 10):
         raise ValueError("Use a structural round with checks enabled")
     d = C / f"round-{number:02}"
     state = d / "state"

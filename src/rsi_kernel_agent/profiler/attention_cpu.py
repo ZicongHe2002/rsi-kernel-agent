@@ -56,9 +56,13 @@ def _bf16(bits):
     return (bits.astype(np.uint32) << 16).view(np.float32)
 
 
-def _project(x, w):
-    result = (x @ w).view(np.uint32)
+def _round_bf16(x):
+    result = np.asarray(x, dtype=np.float32).view(np.uint32)
     return _bf16((result + 32767 + ((result >> 16) & 1)) >> 16)
+
+
+def _project(x, w):
+    return _round_bf16(x @ w)
 
 
 def normalized(q, key, v, scale, ops, *, causal=False, panel=None):
@@ -72,11 +76,20 @@ def normalized(q, key, v, scale, ops, *, causal=False, panel=None):
             scores[np.arange(stop)[None,:] > np.arange(lo,hi)[:,None]]=-np.inf
         scores -= scores.max(axis=1,keepdims=True)
         p = np.exp2(scores*math.log2(math.e)) if 'base2' in ops else np.exp(scores)
+        if ops == ["fold"]:
+            # The fused value-plus-one dot casts probabilities to BF16 before
+            # the FP32 accumulation, so check the extra denominator channel
+            # under the same rounding model as the kernel rewrite.
+            folded_p = _round_bf16(p)
+            fused = folded_p @ np.pad(v[:stop], ((0, 0), (0, 1)), constant_values=1)
+            if not np.all(fused[:, -1] > 0):
+                raise ValueError('Invalid folded denominator')
+            out[lo:hi] = fused[:, :-1] / fused[:, -1:]
+            continue
         z = p.sum(axis=1,keepdims=True)
         if ops==["normalize"] and causal and panel is None:
             # Frozen GQA has one stage. Its B treatment rounds normalized probabilities before PV.
-            weights=(p*np.reciprocal(z)).view(np.uint32)
-            rounded=_bf16((weights+32767+((weights>>16)&1))>>16)
+            rounded = _round_bf16(p * np.reciprocal(z))
             out[lo:hi]=rounded@v[:stop]
         else:
             out[lo:hi] = (p @ v[:stop]) * np.reciprocal(z) if 'normalize' in ops else (p @ v[:stop])/z
@@ -107,7 +120,7 @@ def check_frozen(directory, arm, ops):
     target = _bf16(refs[0])
     out = np.empty_like(target)
     cache = None
-    if k == "mla_decode" and ops in (["stripe"],["base2"],["normalize"],["base2", "normalize"]):
+    if k == "mla_decode" and ops in (["stripe"],["base2"],["normalize"],["base2", "normalize"],["fold"]):
         query, new, packed, lengths = inputs
         if cfg["params"]["sliding_window"] or cfg["params"]["soft_cap"]:
             raise ValueError("Unsupported decode contract")
@@ -131,7 +144,7 @@ def check_frozen(directory, arm, ops):
             "identical": bool(np.array_equal(updated, refs[1])),
             "lengths": lengths.tolist(),
         }
-    elif k == "gqa_fwd" and ops in (["peel"],["base2"],["normalize"],["base2", "peel"]):
+    elif k == "gqa_fwd" and ops in (["peel"],["base2"],["normalize"],["base2", "peel"],["fold"]):
         q, key, v = map(_bf16, inputs)
         group = q.shape[1] // key.shape[1]
         for b, h in np.ndindex(q.shape[:2]):
@@ -147,7 +160,7 @@ def check_frozen(directory, arm, ops):
                 base2='base2' in ops,
                 cutoff=q.shape[-2] - cfg['tiling']['q_compute_tile'] if 'base2' in ops else 0,
             )
-    elif k == "mla_fwd" and ops in (["rope"],["panel"],["normalize"],["normalize", "panel"]):
+    elif k == "mla_fwd" and ops in (["rope"],["panel"],["normalize"],["normalize", "panel"],["fold"]):
         if not fixture["a09"]["passed"]:
             raise ValueError("Unverified A09 domain")
         x, kv, qpe, kpe, wq, wk, wv = map(_bf16, inputs)

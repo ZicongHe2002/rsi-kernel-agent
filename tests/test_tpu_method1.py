@@ -1,7 +1,10 @@
 """Offline tests for a single frozen TPU request. No SkyPilot login required."""
 import importlib.util
 import json
+import netrc
+import os
 from pathlib import Path
+import sys
 from types import SimpleNamespace
 from zipfile import ZipFile
 
@@ -26,6 +29,80 @@ def test_server_pin_is_local_and_required_only_for_the_client(tmp_path, monkeypa
                 'https://example.org', 'https://user@example.org:1234']:
         with pytest.raises(ValueError, match='Unexpected'):
             m.check_server(url)
+
+
+@pytest.fixture
+def logged_client(tmp_path, monkeypatch):
+    m = load('tpu_method1')
+    monkeypatch.setattr(m, '__file__', str(tmp_path / 'tpu_method1.py'))
+    (tmp_path / '.env.skypilot-endpoint').write_text('example.org:1234\n')
+    for key in ('SKYPILOT_DISABLE_USAGE_COLLECTION', 'SKYPILOT_SKIP_LOCAL_API_SERVER', 'NETRC'):
+        monkeypatch.delenv(key, raising=False)
+
+    def create(url):
+        monkeypatch.setenv('SKYPILOT_API_SERVER_ENDPOINT', url)
+        server = SimpleNamespace(get_server_url=lambda: url,
+                                 make_authenticated_request=lambda method, path, **kwargs: kwargs)
+        monkeypatch.setitem(sys.modules, 'sky.server', SimpleNamespace(common=server))
+        return m.Method1(tmp_path / 'job_client.py')
+    return m, create
+
+
+def test_tools_login_pins_origin_and_separates_auth_for_status(logged_client):
+    m, create = logged_client
+    url = 'http://skypilot-job:fixture%40only@example.org:1234'
+    with pytest.raises(ValueError, match='Unexpected'):
+        m.check_server(url)
+    api = create(url)
+    args = api.common.make_authenticated_request('GET', '/tpu/jobs/12', allow_redirects=False)
+    assert args['server_url'] == 'http://example.org:1234'
+    assert args['auth'] == ('skypilot-job', 'fixture@only') and args['allow_redirects'] is False
+    assert 'fixture' not in repr(api.env) and os.environ['SKYPILOT_API_SERVER_ENDPOINT'] == url
+
+
+@pytest.mark.skipif(not sys.platform.startswith('linux'), reason='WSL authentication uses procfs')
+def test_tools_cli_auth_is_host_scoped_and_closed_on_error(logged_client, monkeypatch):
+    m, create = logged_client
+    api = create('https://skypilot-job:fixture%40only@example.org:1234')
+    monkeypatch.setattr(api, 'command', lambda *args: ['job_client.py', *args])
+    paths = []
+
+    def inspect_command(args, *, env, **kwargs):
+        assert env['SKYPILOT_API_SERVER_ENDPOINT'] == 'https://example.org:1234'
+        assert 'fixture' not in repr((args, env))
+        path = Path(env['NETRC'])
+        paths.append(path)
+        assert path.stat().st_nlink == 0 and path.stat().st_mode & 0o077 == 0
+        auth = netrc.netrc(str(path))
+        assert auth.authenticators('example.org') == ('skypilot-job', '', 'fixture@only')
+        assert auth.authenticators('storage.example.org') is None
+        raise OSError('simulated interruption')
+
+    monkeypatch.setattr(m.subprocess, 'run', inspect_command)
+    with pytest.raises(OSError, match='interruption'):
+        api.queue()
+    assert len(paths) == 1 and not paths[0].exists() and 'NETRC' not in os.environ
+
+
+def test_tools_clean_endpoint_preserves_existing_auth(logged_client):
+    _, create = logged_client
+    api = create('https://example.org:1234')
+    args = api.common.make_authenticated_request('GET', '/tpu/jobs/12', allow_redirects=False)
+    assert 'auth' not in args and 'NETRC' not in api.env
+
+
+@pytest.mark.parametrize('authority', [
+    'skypilot-job:fixture@other.org:1234', 'skypilot-job:fixture@example.org:1235',
+    'other:fixture@example.org:1234', 'skypilot-job:@example.org:1234',
+    'skypilot-job:fixture@example.org:1234/path', 'skypilot-job:fixture@example.org:1234?query',
+    'skypilot-job:fixture@example.org:1234#fragment', 'skypilot-job:fixture%0A@example.org:1234',
+    'skypilot-job:fixture@other.org@example.org:1234', 'skypilot-job:fixture%xx@example.org:1234',
+])
+def test_tools_rejects_unexpected_logins_without_echo(logged_client, authority):
+    _, create = logged_client
+    with pytest.raises(ValueError, match='Unexpected') as err:
+        create('http://' + authority)
+    assert 'fixture' not in str(err.value)
 
 
 @pytest.fixture
@@ -472,3 +549,113 @@ def test_queue_never_treats_broken_output_as_empty(text):
     client = SimpleNamespace(call=lambda *args: text)
     with pytest.raises((ValueError, RuntimeError)):
         m.Method1.queue(client)
+
+
+def test_failed_terminal_without_publication_preserves_failure_evidence(tmp_path):
+    from contextlib import contextmanager
+    m = load("tpu_method1")
+    receipt = dict(job_id=98, round_id="round-02", zip_sha256="b" * 64)
+    status = dict(id=98, status="FAILED_CONTROLLER", name="job-98", pool="shared-v6e",
+                  resources="1x[tpu-v6e-1:1]", runtime_seconds=0,
+                  end_at="2026-12-23T00:00:00Z")
+
+    @contextmanager
+    def request(method, path, **kwargs):
+        assert method == "GET"
+        assert path == "/tpu/jobs/98/files/round-02/publication_manifest.json"
+        yield SimpleNamespace(status_code=404)
+
+    api = SimpleNamespace(status=lambda ignored: status,
+                          common=SimpleNamespace(make_authenticated_request=request))
+
+    result = m.collect_round(api, receipt, tmp_path)
+
+    assert result["status"] == "FAILED_CONTROLLER"
+    assert result["publication_missing"] is True
+    assert result["performance_verified"] is False
+    assert json.loads((tmp_path / "job-status.json").read_text())["status"] == "FAILED_CONTROLLER"
+    assert json.loads((tmp_path / "publication-missing.json").read_text()) == {
+        "job_id": 98,
+        "round_id": "round-02",
+        "job_status": "FAILED_CONTROLLER",
+        "status_code": 404,
+        "path": "/tpu/jobs/98/files/round-02/publication_manifest.json",
+    }
+
+
+def test_validate_rejects_root_run_batch_that_bootstrap_cannot_extract(tmp_path):
+    m = load("tpu_method1")
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "launch_round.py").write_text("pass")
+    (source / "run_batch.py").write_text("pass")
+    plan = {
+        "name": "rsi-paired-method1",
+        "round_id": "round-02",
+        "files": {
+            "launch_round.py": m.sha(source / "launch_round.py"),
+            "run_batch.py": m.sha(source / "run_batch.py"),
+        },
+    }
+
+    with pytest.raises(ValueError, match="Invalid package path"):
+        m.validate(plan, source)
+
+
+
+
+def test_failed_same_plan_name_allows_recovery(flow):
+    f = flow
+    f.api.queue = lambda: [{"job_name": "old-" + f.plan["name"] + "-deadbeef", "status": "FAILED"}]
+    f.api.submit = lambda task, confirm: (confirm("tester-" + task.stem + "-aabbccdd") or 123)
+    f.api.status = lambda receipt: {"id": 123, "name": "tester-" + f.plan["name"] + "-aabbccdd", "pool": "shared-v6e", "resources": "1x[tpu-v6e-1:1" + "]"}
+    assert f.run()["job_id"] == 123
+
+
+@pytest.mark.parametrize("status", ["FAILED_CONTROLLER", "FAILED", "CANCELLED", "FAILED_SETUP", "FAILED_DRIVER", "SUCCEEDED"])
+def test_wait_returns_job_exit_status(flow, monkeypatch, capsys, status):
+    m = flow.m
+    path = flow.tmp_path / "plan.json"
+    m.write(path, flow.plan)
+    monkeypatch.setattr(sys, "argv", ["method1", "--submit", "--wait", "--client", "test", "--state", str(flow.state),
+                                      "--source", str(flow.src), "--reports", "reports", "--plan", str(path)])
+    monkeypatch.setattr(m, "Method1", lambda _: flow.api)
+    monkeypatch.setattr(m, "execute", lambda *a, **kw: {"job_id": 55})
+    monkeypatch.setattr(m, "collect_round", lambda *a, **kw: {"status": status, "performance_verified": False})
+    assert m.main() == (0 if status == "SUCCEEDED" else 1)
+    assert json.loads(capsys.readouterr().out.splitlines()[-1])["status"] == status
+
+
+@pytest.mark.parametrize("state", ["RUNNING", "STARTING", "RECOVERING", "PENDING", "UNKNOWN", None])
+def test_other_active_paired_version_is_not_a_retry(flow, state):
+    flow.plan["name"] = "rsi-flex-mla-new"
+    flow.api.queue = lambda: [dict(job_name="tester-rsi-flex-mla-old-1234abcd", status=state)]
+    with pytest.raises(RuntimeError, match="existing"):
+        flow.run()
+    assert "submit" not in flow.events
+
+
+@pytest.mark.parametrize("state", ["FAILED_CONTROLLER", "FAILED_DRIVER", "CANCELLED", "FAILED_SETUP"])
+def test_failed_paired_attempts_can_use_new_state(flow, state):
+    flow.plan["name"] = "rsi-flex-mla-current"
+    flow.api.queue = lambda: [dict(job_name="tester-rsi-flex-mla-current-bbbbbbbb", status=state)]
+    with pytest.raises(RuntimeError, match="unconfirmed"):
+        flow.run()
+    assert flow.events.count("submit") == 1
+
+
+def test_no_reusing_other_wrapper_or_incomplete_flex_report():
+    m = load("tpu_method1")
+    spec = {"flex": {"A": {"static_flags": {"full_fast_path": True}}},
+            "manifest": {"selected_layouts": ["M", "X"]}}
+    good = dict(reference_sha256="a"*64, numerics=dict(n=100663296, passed=True, atol=0.001,
+                                                        rtol=0.001, bad=0, output_sha256="b"*64))
+    report = dict(measure_sha256="d"*64, round_sha256="e"*64, config=spec["flex"]["A"],
+                  layouts_checked=["M", "X"], layout_results={"M": good, "X": good})
+    def check(row):
+        m.check_cpu_binding(row, "A", spec, {"measure.py":"d"*64, "round.json":"e"*64})
+    check(report)
+    for bad in [dict(measure_sha256="c"*64), dict(round_sha256="0"*64), dict(config={}),
+                dict(layout_results={"X":good}), dict(layout_results={"M":good, "X":dict(good, numerics={})})]:
+        with pytest.raises(ValueError):
+            check({**report, **bad})

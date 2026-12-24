@@ -12,6 +12,11 @@ from tpu_structural_verify import verify_web_selection, verify_research
 from rsi_kernel_agent.workflow.controller import Controller
 
 REASONS = {
+    **{(k, 'fold'): ('Preserve the parent tiling and ' + invariant + '. B appends 128 identical ones to V inside PV, '
+                    'accumulating the BF16-rounded denominator and numerator together. C sums the same '
+                    'rounded weights separately in FP32. Compare aligned dot work, reduction and latency.')
+       for k, invariant in [('gqa_fwd', 'resident causal grouping'), ('mla_decode', 'full cache alias and four updates of the softmax state'),
+                            ('mla_fwd', 'guarded A09 triangular 256-column projections')]},
     ('gqa_fwd', 'base2-peel'): 'Only peel the last 128-query panel at 896, keeping the other seven intact. B rescales the score differences, C scales before the maximum. Check the extra merge against the 1211 regression.',
     ('mla_decode', 'base2-normalize'): 'Preserve one cache append, alias and full-width reciprocal. B rescales differences, C rescales before the online maximum. Check the prepare and attention calls separately.',
     ('mla_fwd', 'normalize-panel'): 'Keep 256-column clipped A09 panels and the frozen shift. B scales before transpose, C after. Check whether duplicated reductions dominate the saved masked work.',
@@ -55,13 +60,15 @@ REASONS = {
 
 
 def stage(n):
-    check(n in [6, 7, 8, 9] and __debug__, "Unexpected round")
+    check(n in [6, 7, 8, 9, 10] and __debug__, "Unexpected round")
     d = C / f"round-{n:02}"
     prev = C / f"round-{n - 1:02}"
     check(not (d / "plan.json").exists() and not (d / "state").exists(), "Already sealed")
     job = read(prev / "state/submission.json")["job_id"]
     check(read(prev / "job-status.json")["status"] == "SUCCEEDED", "Parent failed")
     res = C / 'round-09-dry-run/research' if n == 9 else C / f"research/{job}"
+    if n == 10:
+        res = C / 'web-research' / str(job)
     res = res / read(res / "latest.json")["version"]
     summary = read(res / "summary.json")
     check(
@@ -69,12 +76,12 @@ def stage(n):
         and file_hash(res / "research-store.zip") == summary["sealed_sha256"],
         "Store changed",
     )
-    if n == 9:
-        check(job == 1231 and summary['memory_sha256'] == file_hash(prev / f'history/memory-{job}.zip'),
+    if n >= 9:
+        check(job == {9: 1231, 10: 1303}[n] and summary['memory_sha256'] == file_hash(prev / f'history/memory-{job}.zip'),
               'Incorrect parent snapshot')
         for kernel in KERNELS:
             report = read(res / kernel / 'research.json')
-            verify_web_selection(report)
+            verify_web_selection(report, fold=n == 10)
             check(verify_research(report) == 'full_shape_passed', 'Missing full-shape review')
     root = W / d.name / "memory"
     if not root.exists():

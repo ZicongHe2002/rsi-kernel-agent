@@ -6,7 +6,7 @@ from dataclasses import asdict
 from hashlib import sha256
 
 from ..contracts import ArtifactRef, Decision, Evidence, ProfileBundle, canonical_json
-from ..discovery import build_review_inventory, expand_review_inventory
+from ..discovery import archive_source, build_review_inventory, expand_review_inventory
 from ..knowledge import extract_method
 from ..memory import MemoryReader
 from ..profiler import attention
@@ -376,7 +376,7 @@ async def research_tpu(controller, client, rows, workload_id, audit_path, fixtur
     spec, snapshot, hlo_ref = _capture(store, row, key, decision, artifacts, arm, json.loads(raw))
     if external is not None:
         spec['web_queries'] = public
-        spec['max_reads'] = 15  # Preserve 12 local opportunities alongside up to three web reads.
+        spec['max_reads'] = 100  # Allow the configured public search budget while retaining bounded reads.
     initial = await api.prepare_research(store, client, spec, key=key, external=external)
     _, retrieval = api.read_research_input(store, initial.id)
     manifest = api.research_manifest(store, initial.id)
@@ -388,6 +388,7 @@ async def research_tpu(controller, client, rows, workload_id, audit_path, fixtur
     sources = [(k, v["content"]) for k, v in inv["references"].items() if v["kind"] == "Source" and v["read"]]
     # Re-extract indexed sections only from complete, newly retrieved documents at pinned revisions.
     web_docs = {}
+    web_archives = {}
     extracted = {}
     keys = {}
     for k, v in manifest.to_dict()["references"].items():
@@ -397,6 +398,21 @@ async def research_tpu(controller, client, rows, workload_id, audit_path, fixtur
         sources.append((doc["id"], doc["content"]))
         if doc['channel'] == 'external':
             web_docs[k] = doc
+            if not web_evidence(list(attention.RULES), {k: doc}):
+                continue
+            archived = await archive_source(client, doc)
+            local = await client.fetch_document(archived.id, expected_revision=archived.revision)
+            check(local.content.endswith("\n\n" + doc["content"]), "Archived text differs")
+            # Use the local read-back for the same round's overlap and evidence checks.
+            text = local.content[-len(doc["content"]):]
+            sources[-1] = (local.id, text)
+            web_docs[k] = dict(doc, content=text)
+            web_archives[k] = {
+                "id": archived.id,
+                "revision": archived.revision,
+                "url": doc["url"],
+                "content_sha256": doc["content_sha256"],
+            }
             continue
         pins = [
             (mid, s)
@@ -458,7 +474,7 @@ async def research_tpu(controller, client, rows, workload_id, audit_path, fixtur
     plans = pinned["plan_set"]["plans"]
     selected, cpu = full_check(select(plans, options), options, arm, fixture_path.parent)
     record = store.artifacts.put(
-        canonical_json({"decision": decision, "options": options, "inventory": inv, "cpu": cpu}).encode()
+        canonical_json({"decision": decision, "options": options, "inventory": inv, "cpu": cpu, "web_archives": web_archives}).encode()
     )
     note = Decision(
         "study-" + key,
@@ -489,6 +505,7 @@ async def research_tpu(controller, client, rows, workload_id, audit_path, fixtur
         "reviewed_draft": sealed.id,
         "executable": False,
         "search": retrieval,
+        "web_archives": web_archives,
         "inventory_digest": inv["digest"],
         "coverage": inv["coverage"],
         "extracted": list(extracted),

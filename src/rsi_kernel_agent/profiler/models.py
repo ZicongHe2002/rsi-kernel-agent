@@ -254,6 +254,9 @@ def _attention(inputs, refs, assumptions):
                cache_read_bytes=read, cache_update_bytes=update,
                replay_value_bytes=batch*n*value*2 if decode and 'stripe' in ops else 0,
                entry_copies=len([x for x in copies if 'rope' not in ops or x not in (2,3)]))
+    if ops == ['fold']:
+        out.update(aligned_extra_dot_flops=2*pairs*128, aligned_denominator_columns=128,
+                   rounded_control_sum_terms=dense_exp)
     return dict(formula='visible=B*H*(S or S*(S+1)/2), panels=B*H*S*(S+tile)/2, QK+PV=2*pairs*(Dk+Dv)',
                 input_units=dict(config='frozen shape and tiling', ops='rewrites', copy_inputs='argument indices',
                                  cache_width='BF16 elements', panel_width='tokens'), outputs=out,

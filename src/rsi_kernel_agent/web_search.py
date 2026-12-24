@@ -10,7 +10,7 @@ import socket
 from urllib.parse import urlencode, urljoin, urlsplit, urldefrag
 import xml.etree.ElementTree as ET
 
-from .discovery import _public_url, _MAX_SOURCE_CHARS
+from .discovery import _MAX_READS, _public_url, _MAX_SOURCE_CHARS
 
 _INDEX = 'https://docs.jax.dev/en/latest/pallas/index.html'
 _FEED = 'https://www.bing.com/search?'
@@ -250,7 +250,7 @@ class PublicWebSearch:
             except (OSError, HTTPException, ValueError) as error:
                 return dict(status='unavailable', reason='Page read failed: ' + type(error).__name__)
         query, limit = args['query'], args['limit']
-        if operation != 'search' or not 0 < len(query.strip()) <= 1000 or not 1 <= limit <= 32:
+        if operation != 'search' or not 0 < len(query.strip()) <= 1000 or not 1 <= limit <= _MAX_READS:
             raise ValueError('Unsupported public query')
         replies = await asyncio.gather(asyncio.to_thread(self._docs, query),
                                        asyncio.to_thread(self._openalex, query),

@@ -97,6 +97,8 @@ COMPOSITIONS = {"gqa_fwd": ("base2", "peel"), "mla_decode": ("base2", "normalize
 def web_matches(ops, content):
     """Yield eligible locators, including matches cited before our ranking changed."""
     topics = [
+        ({'fold'}, r'(?:multiples? of 128|128 lanes|8[, ]+128|128[, ]+128|128x128|128 x 128|128-element|128 elements)',
+         'Align the extra value channels to 128 and account for padded contraction work.'),
         ({'peel'}, r'group(?:ed)?[- ]query attention',
          'Check query-to-KV head grouping and the work assigned to each causal tile.'),
         ({'normalize'}, r'latent attention',
@@ -217,6 +219,13 @@ def explore(arm, decision, methods, sources, *, compositions=False):
             option["measured_jobs"] = decision.get("measured_rewrites",{}).get(option["id"],[])
             option["template_available"] = len(option["ops"])==1 and option["ops"][0] in (
                 {"panel", "normalize", "rope"} if kernel=="mla_fwd" else {"base2", "normalize", "stripe" if kernel=="mla_decode" else "peel"})
+            if compositions and option['ops'] == ['fold'] and decision.get('measured_rewrites', {}).get(
+                'rewrite-' + '-'.join(COMPOSITIONS[kernel])
+            ):
+                option['template_available'] = True
+                option['modification'] += ('. B replicates the constant over 128 aligned channels. '
+                                           'C sums BF16-rounded weights in FP32 separately.')
+                option['risks'].append('The extra 128 columns can cost more than the saved reduction.')
             if compositions and tuple(option['ops']) == COMPOSITIONS.get(kernel):
                 option['template_available'] = True
             option["compiler_basis"] = {"attempt":arm["compile_attempt_id"],"unit":reference,"metrics":arm["llo"][reference]}

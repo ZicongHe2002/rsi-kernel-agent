@@ -15,7 +15,7 @@ import sys
 import tempfile
 import textwrap
 import time
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 import zipfile
 
 
@@ -24,6 +24,10 @@ BOOTSTRAP = Path(__file__).with_name('tpu_method1_bootstrap.py')
 RESOURCE = '1x[tpu-v6e-1:1]'
 POOL = 'shared-v6e'
 TERMINAL = {'SUCCEEDED', 'FAILED', 'FAILED_CONTROLLER', 'FAILED_DRIVER', 'CANCELLED', 'FAILED_SETUP'}
+
+def accepted_resource(value):
+    return value in (RESOURCE, RESOURCE + chr(91) + "Spot" + chr(93))
+
 
 
 def require(condition, message):
@@ -68,6 +72,12 @@ def locked(state):
         yield
 
 
+def valid_execution_window_id(value):
+    fields = value.split(":") if isinstance(value, str) else []
+    return (len(fields) == 4 and all(re.fullmatch(r"[A-Za-z0-9_-]+", field) for field in fields[:3])
+            and fields[3] in {"forward", "reverse"})
+
+
 def validate(plan, source):
     require(re.fullmatch(r'rsi-[a-z0-9-]{1,40}', plan['name']) and
             re.fullmatch(r'round-[0-9]{2}', plan['round_id']), 'Invalid plan name or round')
@@ -77,7 +87,7 @@ def validate(plan, source):
         rel = PurePosixPath(name)
         require(name == rel.as_posix() and not rel.is_absolute() and '..' not in rel.parts
                 and not re.search(r'[:\\\x00-\x1f]', name)
-                and (name == 'launch_round.py' or name.startswith('payload/')), 'Invalid package path')
+                and (name == "launch_round.py" or name.startswith('payload/')), 'Invalid package path')
         path = source / name
         require(path.resolve().is_relative_to(source.resolve()) and not path.is_symlink()
                 and path.is_file() and sha(path) == digest, 'Source identity mismatch: ' + name)
@@ -193,7 +203,10 @@ def execute(plan, source, state, gate, api=None, *, reuse=None):
         task_hash = sha(task)
         for row in api.queue():
             name = row['job_name']
-            if f"-{plan['name']}-" in name or ('-rsi-four-' in name and row['status'] not in TERMINAL):
+            same_plan = f"-{plan['name']}-" in name
+            managed = "-rsi-four-" in name or "-rsi-flex-mla-" in name
+            if ((same_plan or managed) and row["status"] not in TERMINAL
+                    or same_plan and row["status"] == "SUCCEEDED"):
                 raise RuntimeError('Refusing an existing or concurrent RSI job')
 
         def confirm(name):
@@ -220,7 +233,52 @@ def check_server(url):
     endpoint = urlsplit(url)
     require(endpoint.scheme in ('http', 'https') and endpoint.hostname and endpoint.port
             and endpoint.username is None and endpoint.password is None
+            and url in (f'{endpoint.scheme}://{expected}', f'{endpoint.scheme}://{expected}/')
             and f'{endpoint.hostname}:{endpoint.port}' == expected, 'Unexpected SkyPilot server')
+
+
+class _ToolsLogin:
+    """Split the local skypilot-job login before using either HTTP or the audited CLI."""
+    def __init__(self, common):
+        self._common = common
+        url = common.get_server_url()
+        self._password = None
+        # Only accept the account and URL encoding used by Tools' login command.
+        login = re.fullmatch(r'(https?://)skypilot-job:((?:[\w.~-]|%[0-9a-fA-F]{2})+)@([\w.-]+:[0-9]+)/?',
+                             url, re.ASCII)
+        if login:
+            scheme, encoded, address = login.groups()
+            url = scheme + address
+            password = unquote(encoded)
+            require(password.isascii() and password.isprintable(), 'Unexpected SkyPilot server')
+            self._password = password
+        check_server(url)
+        self.origin = url.rstrip('/')
+
+    def make_authenticated_request(self, method, path, **kwargs):
+        if self._password is not None:
+            kwargs['auth'] = ('skypilot-job', self._password)
+        kwargs['allow_redirects'] = False
+        return self._common.make_authenticated_request(method, path, server_url=self.origin, **kwargs)
+
+    @contextmanager
+    def cli_env(self, env):
+        if self._password is None:
+            yield env
+            return
+        # Requests in Tools and its sky subprocess both use NETRC. Keep it anonymous
+        # and alive only while this command runs. Never put the secret in argv or env.
+        require(sys.platform.startswith('linux'), 'Tools login requires WSL or Linux')
+        with tempfile.TemporaryFile(dir='/dev/shm') as stream:
+            info = os.fstat(stream.fileno())
+            require(info.st_nlink == 0 and not info.st_mode & 0o077, 'Private login file unavailable')
+            host = urlsplit(self.origin).hostname
+            quoted = json.dumps(self._password)
+            stream.write(f'machine {host} login skypilot-job password {quoted}\n'.encode('ascii'))
+            stream.flush()
+            path = f'/proc/{os.getpid()}/fd/{stream.fileno()}'
+            require(os.path.isfile(path), 'Private login file unavailable')
+            yield dict(env, NETRC=path)
 
 
 class Method1:
@@ -228,18 +286,20 @@ class Method1:
     def __init__(self, client):
         os.environ.update(SKYPILOT_DISABLE_USAGE_COLLECTION='1', SKYPILOT_SKIP_LOCAL_API_SERVER='1')
         from sky.server import common
-        check_server(common.get_server_url())
-        self.common = common
+        self.common = _ToolsLogin(common)
         self.client = client.resolve()
         self.env = dict(os.environ, NO_COLOR='1', PYTHONUNBUFFERED='1', COLUMNS='240',
+                        SKYPILOT_API_SERVER_ENDPOINT=self.common.origin,
                         PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ['PATH'])
+        self.env.pop('SKYPILOT_PASSWORD', None)
 
     def command(self, *args):
         require(sha(self.client) == CLIENT_SHA, 'Unreviewed Tools client')
         return [sys.executable, '-B', '-u', str(self.client), *args]
 
     def call(self, *args, timeout=120):
-        proc = subprocess.run(self.command(*args), capture_output=True, env=self.env, timeout=timeout)
+        with self.common.cli_env(self.env) as env:
+            proc = subprocess.run(self.command(*args), capture_output=True, env=env, timeout=timeout)
         if proc.returncode:
             # Never log raw CLI output or signed session URLs.
             http = re.search(rb'HTTP [0-9]{3}', proc.stderr)
@@ -270,8 +330,9 @@ class Method1:
         require(not spec.workdir and not spec.file_mounts and not spec.setup and not resource.use_spot
                 and resource.accelerators == {'tpu-v6e-1': 1}, 'Unexpected task configuration')
         subprocess.run(['bash', '-n'], input=spec.run.encode(), check=True)
-        with subprocess.Popen(self.command('run', task.name, '--detach-run'), cwd=task.parent, env=self.env,
-                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as proc:
+        with self.common.cli_env(self.env) as env, subprocess.Popen(
+                self.command('run', task.name, '--detach-run'), cwd=task.parent, env=env,
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as proc:
             try:
                 deadline = time.monotonic() + 100
                 data = b''
@@ -301,6 +362,7 @@ class Method1:
                                                     timeout=(7, 35), allow_redirects=False) as response:
             require(response.status_code == 200, 'Job status unavailable')
             detail = response.json()
+        detail["resources"] = detail["resources"].removesuffix(chr(91) + "Spot" + chr(93))
         require((detail['id'], detail['name'], detail['pool'], detail['resources']) ==
                 (receipt['job_id'], receipt['job_name'], POOL, RESOURCE), 'Unexpected job identity')
         return {k: detail[k] for k in ('id', 'name', 'pool', 'resources', 'status', 'runtime_seconds', 'end_at')}
@@ -367,8 +429,100 @@ def check_yaml_lock(candidate, fixture, lock):
     require(fixture['semantic_config'] == semantic, 'Fixture does not match YAML workload')
 
 
+def check_cpu_binding(report, arm, spec, files):
+    require(report.get("round_sha256") == files["round.json"] and
+            report.get("measure_sha256") == files["measure.py"], "Stale preflight wrapper or descriptor")
+    if arm in spec["flex"]:
+        layouts = spec["manifest"]["selected_layouts"]
+        results = report.get("layout_results", {})
+        require(report.get("config") == spec["flex"][arm] and report.get("layouts_checked") == layouts
+                and len(layouts) == len(set(layouts)) and set(results) == set(layouts), "Flex preflight coverage")
+        for key, item in results.items():
+            metrics = item.get("numerics", {})
+            require(metrics.get("passed") is True and metrics.get("n") == 100663296 and metrics.get("bad") == 0
+                    and metrics.get("atol") == metrics.get("rtol") == 0.001
+                    and re.fullmatch("[0-9a-f]{64}", metrics.get("output_sha256", ""))
+                    and re.fullmatch("[0-9a-f]{64}", item.get("reference_sha256", "")),
+                    "Invalid preflight numerics for " + key)
+    else:
+        digest = hashlib.sha256(json.dumps(spec["decode"][arm], sort_keys=True).encode()).hexdigest()
+        require(report.get("config_sha256") == digest, "MLA configuration changed")
+
+
+def _check_paired_round(plan, source, reports):
+    payload = source / 'payload'
+    files = read(payload / 'payload-manifest.json')
+    expected = {'payload/' + name: digest for name, digest in files.items()}
+    expected['payload/payload-manifest.json'] = sha(payload / 'payload-manifest.json')
+    expected['launch_round.py'] = sha(source / 'launch_round.py')
+    require(expected == plan['files'], 'Unplanned paired input files')
+    spec = read(payload / 'round.json')
+    require(spec.get('schema_version') == 'rsi.paired.v1' and
+            spec.get('round_id') == plan['round_id'], 'Invalid paired round descriptor')
+    loop = spec.get('manifest')
+    require(isinstance(loop, dict) and plan.get('loop_manifest_sha256') == object_sha(loop),
+            'Loop manifest identity mismatch')
+    require(plan.get('round_descriptor_sha256') == sha(payload / 'round.json'),
+            'Round descriptor identity mismatch')
+    require(loop.get('budget') == plan.get('budget'), 'Budget mismatch')
+    windows = loop.get("windows")
+    require(isinstance(windows, list) and windows, "Missing execution windows")
+    sequence = [row["id"] for row in windows]
+    require(plan.get("execution_sequence") == spec.get("execution_sequence") == sequence
+            and len(set(sequence)) == len(sequence), "Execution sequence mismatch")
+    total = 0
+    for row in windows:
+        require(valid_execution_window_id(row.get("id")) and
+                row["id"].split(":") == [row.get(k) for k in ("family", "layout", "arm", "direction")],
+                "Invalid execution window ID")
+        arm = next((a for a in loop['arms'] if a['name'] == row['arm'] and a['family'] == row['family']), None)
+        require(arm is not None and row['scope'] == arm['scope'] and
+                row.get('locator') in (None, arm['locator']), 'Window arm identity mismatch')
+        require(type(row['events']) is int and row['events'] > 0, 'Invalid window event count')
+        total += row['events']
+    require(total == loop['budget']['total_events'], 'Window budget total mismatch')
+    require(plan.get('source_identity') == loop.get('source_identity'), 'Source identity mismatch')
+    require(set(plan.get('preflight_sha256', {})) == set(plan.get('checks', [])),
+            'Incomplete preflight map')
+    checks = {}
+    flex_names = {a['name'] for a in loop['arms'] if a['family'] == 'flex_packed'}
+    decode_names = {a['name'] for a in loop['arms'] if a['family'] == 'mla_decode'}
+    require(set(spec.get('flex', {})) == flex_names and set(spec.get('decode', {})) == decode_names,
+            'Paired arm coverage mismatch')
+    for arm in sorted(flex_names | decode_names):
+        report_path = reports / arm / 'report.json'
+        require(report_path.is_file() and sha(report_path) == plan['preflight_sha256'][arm],
+                'Preflight report identity mismatch: ' + arm)
+        report = read(report_path)
+        check_cpu_binding(report, arm, spec, files)
+        fixture = "fixture.json" if arm in flex_names else "fixtures/mla_decode/fixture.json"
+        require(report.get("status") == "passed" and report.get("arm") == arm and
+                report.get("backend") == "cpu" and report.get("fixture_sha256") == files[fixture] and
+                report.get("round_sha256") == plan.get("preflight_round_sha256"),
+                "Preflight status, descriptor or fixture mismatch: " + arm)
+        for key, filename in (("hlo_sha256", "public.hlo"), ("stable_sha256", "stable.hlo")):
+            require(report.get(key) == sha(report_path.parent / filename), "Lowering changed: " + arm)
+        if arm in flex_names:
+            require(report.get('scope') == 'main_kernel' and report.get('custom_calls') == 1 and
+                    report.get('layouts_checked') == loop.get('selected_layouts') and
+                    report.get('numerics', {}).get('passed') is True and
+                    report.get('numerics', {}).get('n') == 100663296,
+                    'Flex preflight contract mismatch: ' + arm)
+        else:
+            require(report.get('scope') == 'public_call' and report.get('custom_calls') == 2 and
+                    report.get('cache_bit_exact') is True and
+                    report.get('graph', {}).get('expanded_mosaic_custom_calls') == 2 and
+                    report.get('numerics', {}).get('passed') is True and
+                    report.get('boundary', {}).get('passed') is True,
+                    'MLA Decode preflight contract mismatch: ' + arm)
+        checks[arm] = True
+    return checks
+
+
 def check_round(plan, source, reports):
     payload = source / 'payload'
+    if read(payload / 'round.json').get('schema_version') == 'rsi.paired.v1':
+        return _check_paired_round(plan, source, reports)
     files = read(payload / 'payload-manifest.json')
     expected = {'payload/' + name: digest for name, digest in files.items()}
     expected['payload/payload-manifest.json'] = sha(payload / 'payload-manifest.json')
@@ -492,7 +646,13 @@ def collect_round(api, receipt, state, *, compact=False):
     prefix = f"/tpu/jobs/{receipt['job_id']}/files/{receipt['round_id']}/"
     with api.common.make_authenticated_request('GET', prefix + 'publication_manifest.json',
                                                 timeout=(7, 60), allow_redirects=False) as r:
-        require(r.status_code == 200, 'Missing publication receipt')
+        if r.status_code == 404 and status["status"] != "SUCCEEDED":
+            missing = dict(job_id=receipt["job_id"], round_id=receipt["round_id"],
+                               job_status=status["status"], status_code=r.status_code,
+                               path=prefix + "publication_manifest.json")
+            write(state / "publication-missing.json", missing)
+            return dict(status, publication_missing=True, performance_verified=False)
+        require(r.status_code == 200, "Missing publication receipt")
         pub = r.json()
     require(pub['round_id'] == receipt['round_id'] and pub['input_zip_sha256'] == receipt['zip_sha256']
             and pub['payload_manifest_sha256'] == read(state / 'plan.json')['files']['payload/payload-manifest.json'],
@@ -558,9 +718,10 @@ def main():
             result = collect_round(api, receipt, args.state, compact=args.compact)
             print(json.dumps(result), flush=True)
             if result['status'] in TERMINAL:
-                return
+                return 0 if result["status"] == "SUCCEEDED" else 1
             time.sleep(45)
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

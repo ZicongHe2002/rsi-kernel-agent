@@ -4,6 +4,7 @@ from functools import wraps
 import json
 
 from ..contracts import ArtifactRef, Decision, canonical_json
+from ..discovery import _MAX_READS
 from ..store import ConflictError, StoreError
 from ..profiler.inputs import AnalysisRequest, capture_inputs, load_manifest
 from ..profiler.research import digest, fields, require, validate_problem, validate_problem_binding, validate_retrieval, validate_review
@@ -142,7 +143,7 @@ def _spec(spec):
     require(not any(k in raw['environment'] for k in ('offline_research', 'offline_route_id', 'preparation_id'))
             and raw['environment'].get('analysis_phase') is None
             and 'offline_research' not in raw['tool_versions'], 'Research cannot reinterpret another analysis phase')
-    require(type(spec['max_reads']) is int and 1 <= spec['max_reads'] <= 32, 'Invalid research read budget')
+    require(type(spec['max_reads']) is int and 1 <= spec['max_reads'] <= _MAX_READS, "Invalid research read budget, expected 1..100")
     require(type(spec['case_id']) is str and bool(spec['case_id']), 'Explicit research case required')
     public = {}
     if 'web_queries' in spec:

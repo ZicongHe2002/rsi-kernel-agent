@@ -1,0 +1,68 @@
+{
+  "schema_version": "rsi.pilot.v1",
+  "profile": "pilot-3arm",
+  "families": [
+    "gqa_fwd",
+    "mla_fwd",
+    "mla_decode",
+    "flex_packed"
+  ],
+  "tasks_per_family": 2,
+  "search_seeds": [
+    17,
+    71
+  ],
+  "variants": {
+    "A": {
+      "policy": "R0",
+      "memory": "M0"
+    },
+    "B": {
+      "policy": "R0",
+      "memory": "M1"
+    },
+    "C": {
+      "policy": "R1",
+      "memory": "M1"
+    }
+  },
+  "rounds": 2,
+  "proposals_per_round": 2,
+  "search_windows": [
+    "P",
+    "X1",
+    "X2",
+    "P"
+  ],
+  "private_inputs_per_task": 2,
+  "private_sweeps": 2,
+  "private_windows": [
+    "P",
+    "A",
+    "P",
+    "B",
+    "P",
+    "C",
+    "P"
+  ],
+  "events_per_window": 20,
+  "max_search_events": 7680,
+  "max_private_events": 8960,
+  "max_total_events": 16640,
+  "allow_cross_task_write": false,
+  "primary_contrast": "C_vs_B",
+  "search_windows_by_round": [
+    [
+      "P",
+      "X1",
+      "X2",
+      "P"
+    ],
+    [
+      "P",
+      "X3",
+      "X4",
+      "P"
+    ]
+  ]
+}

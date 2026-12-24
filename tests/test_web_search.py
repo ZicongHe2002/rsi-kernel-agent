@@ -398,3 +398,9 @@ class PaperSearch(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(calls[0]['query'], 'attention')
             self.assertNotIn('transpose', str(calls))
             self.assertEqual([d['coverage']['scope'] for d in cap['documents']], ['document','abstract'])
+
+    async def test_public_search_accepts_budget_100(self):
+        from rsi_kernel_agent.web_search import PublicWebSearch
+        provider = PublicWebSearch(fetch=lambda url: INDEX)
+        result = await provider("search", {"query": "matrix", "limit": 100})
+        self.assertEqual(result["status"], "available")

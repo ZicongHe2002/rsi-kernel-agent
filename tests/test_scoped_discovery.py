@@ -212,7 +212,7 @@ class ScopedDiscoveryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(result['reading_status']), 2)
 
     async def test_parameter_validation_precedes_transport(self):
-        for budget in (True, 0, 33, 1.0):
+        for budget in (True, 0, 101, 1.0):
             with self.subTest(budget=budget), self.assertRaises(KnowledgeError):
                 await self.search(budget=budget)
         for declarations in ({}, catalog(dict(self.tpu, declared_hardware='tpu'))):

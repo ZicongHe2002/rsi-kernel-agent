@@ -116,6 +116,56 @@ def rope(source, arm):
 TEMPLATES = {("gqa_fwd", "peel"): peel, ("mla_fwd", "rope"): rope, ("mla_decode", "stripe"): stripe}
 
 
+def fold_gqa(source, arm):
+    denominator = "      normalizer = _repeat(jnp.sum(p, axis=1)[:, None], 128, axis=1)"
+    if arm == "C":
+        return once(source, denominator, denominator.replace("jnp.sum(p,", "jnp.sum(p.astype(v_ref.dtype).astype(jnp.float32),"))
+    source = once(source, denominator + "\n", "")
+    return once(source,
+        "      acc = lax.dot(p.astype(v_ref.dtype), value, preferred_element_type=jnp.float32)",
+        """      augmented = jnp.concatenate((value, jnp.ones((stage.width, 128), value.dtype)), axis=1)
+      fused = lax.dot(p.astype(v_ref.dtype), augmented, preferred_element_type=jnp.float32)
+      acc, normalizer = fused[:, :d], fused[:, d:]""")
+
+
+def fold_decode(source, arm):
+    denominator = "        total = total * alpha + jnp.sum(p, axis=1, keepdims=True)"
+    if arm == "C":
+        return once(source, denominator, denominator.replace("jnp.sum(p,", "jnp.sum(p.astype(q.dtype).astype(jnp.float32),"))
+    return once(source, denominator + """
+        acc = acc * alpha + lax.dot(
+          p.astype(q.dtype), kv[:, :lkv_dim], preferred_element_type=jnp.float32
+        )""", """        augmented = jnp.concatenate((kv[:, :lkv_dim], jnp.ones((block_size, 128), kv.dtype)), axis=1)
+        fused = lax.dot(p.astype(q.dtype), augmented, preferred_element_type=jnp.float32)
+        total = total * alpha + fused[:, lkv_dim:lkv_dim + 1]
+        acc = acc * alpha + fused[:, :lkv_dim]""")
+
+
+def fold_forward(source, arm):
+    denominator = "    normalizer = jnp.sum(probabilities, axis=0, keepdims=True)"
+    if arm == "C":
+        return once(source, denominator, denominator.replace("jnp.sum(probabilities,", "jnp.sum(probabilities.astype(value.dtype).astype(jnp.float32),"))
+    start = source.index(denominator)
+    stop = source.index("    if not initialize:", start)
+    # Retain the exact triangular prefixes and the A09 shift. The constant
+    # channels are local to the contraction and never part of the public ABI.
+    body = once(source[start:stop], denominator,
+                "    augmented = jnp.concatenate((value, jnp.ones((owner, 128), value.dtype)), axis=1)")
+    body = once(body, "value[: start + tile].T,", "augmented[: start + tile].T,")
+    body = once(body, "        value.T,", "        augmented.T,")
+    body += """    normalizer = projected[value.shape[1]:value.shape[1]+1, :]
+    projected = projected[:value.shape[1], :]
+"""
+    return source[:start] + body + source[stop:]
+
+
+TEMPLATES.update({
+    ("gqa_fwd", "fold"): fold_gqa,
+    ("mla_decode", "fold"): fold_decode,
+    ("mla_fwd", "fold"): fold_forward,
+})
+
+
 def rewrite(kernel, op, arm, source):
     if arm not in ("B", "C"):
         raise ValueError("Invalid treatment")
